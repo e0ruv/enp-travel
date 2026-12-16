@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="26%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#20224a"/>
+      <stop offset="48%" stop-color="#0d1222"/>
+      <stop offset="100%" stop-color="#06090f"/>
+    </radialGradient>
+    <radialGradient id="glowA" cx="28%" cy="22%" r="62%">
+      <stop offset="0%" stop-color="#8b7cff" stop-opacity=".55"/>
+      <stop offset="60%" stop-color="#8b7cff" stop-opacity=".10"/>
+      <stop offset="100%" stop-color="#8b7cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="80%" cy="78%" r="55%">
+      <stop offset="0%" stop-color="#4ec5ff" stop-opacity=".40"/>
+      <stop offset="65%" stop-color="#4ec5ff" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#4ec5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity=".04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".42"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="plane" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#dfe6ff"/>
+      <stop offset="100%" stop-color="#a9b8ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffe9a8"/>
+      <stop offset="45%" stop-color="#f5c451"/>
+      <stop offset="100%" stop-color="#d2931f"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="drop" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#000" flood-opacity=".55"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="520" fill="url(#glowA)"/>
+  <circle cx="512" cy="512" r="520" fill="url(#glowB)"/>
+
+  <!-- glass globe tile -->
+  <circle cx="512" cy="512" r="318" fill="url(#glass)" stroke="url(#edge)" stroke-width="8" filter="url(#drop)"/>
+  <g opacity=".34" stroke="#cdd6ff" stroke-width="5" fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="512" rx="318" ry="122"/>
+    <ellipse cx="512" cy="512" rx="318" ry="236"/>
+    <ellipse cx="512" cy="512" rx="128" ry="318"/>
+    <ellipse cx="512" cy="512" rx="236" ry="318"/>
+    <path d="M196 512h632"/>
+  </g>
+  <circle cx="512" cy="512" r="318" fill="none" stroke="url(#edge)" stroke-width="8"/>
+
+  <!-- dotted flight path -->
+  <path d="M262 654 Q 360 380 700 300" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round" stroke-dasharray="2 44" opacity=".95"/>
+  <circle cx="700" cy="300" r="26" fill="url(#gold)" filter="url(#drop)"/>
+
+  <!-- paper plane -->
+  <g transform="translate(244 252) scale(22)" filter="url(#drop)">
+    <path d="M22 2L11 13" fill="none" stroke="url(#plane)" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M22 2L15 22l-4-9-9-4 20-7z" fill="url(#plane)" stroke="url(#plane)" stroke-width=".8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- sparkle -->
+  <path d="M726 604l14 34 34 14-34 14-14 34-14-34-34-14 34-14z" fill="#ffffff" opacity=".85" filter="url(#soft)"/>
+  <path d="M726 620l10 24 24 10-24 10-10 24-10-24-24-10 24-10z" fill="#ffffff" opacity=".92"/>
+</svg>

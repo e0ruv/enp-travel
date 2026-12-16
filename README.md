@@ -1,0 +1,77 @@
+# enp travel — 여행 버킷리스트
+
+enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳을 **실제 국기 이미지 · 나라 · 도시 · 연도**와 함께 모으고, 여행지 카드를 누르면 **여행 사진 갤러리**가 열린다.
+
+라이브: https://e0ruv.github.io/enp-travel/ (저장소 생성 후 GitHub Pages로 배포)
+
+## 기능
+
+- **상단 요약 대시보드**: 전체 버킷리스트 수, 다녀온 곳 / 가고 싶은 곳 수와 진행률 바·도넛(%), 방문한 국가·도시 수, 다음 목표.
+- **필터 & 검색**:
+  - 상태 세그먼트: `전체` · `가고 싶은 곳` · `다녀온 곳`
+  - 권역 칩: `국내` · `일본` · `아시아` · `유럽` · `미주/기타` (개수 표시)
+  - 검색: 나라(영문·한글 별칭)·도시·ISO 코드·메모·연도
+  - 정렬: `추가순` · `우선순위순` · `다녀온 날짜순`
+- **여행지 목록**: 실제 국기 사진(flagcdn, 실패 시 국기 이모지 폴백), `나라 · 도시`, 상태 배지(`다녀옴 ✓` / `가고 싶음`), 연도 배지(`2016` / `2024.04` / `2027 예정` / `2026 목표` / `미정`), 권역 태그, 사진 개수 배지(`📷 N`), 메모·목표 시기·예산 한 줄.
+  - 원탭 상태 전환(가고 싶음 → 다녀옴: 오늘 날짜 자동), 수정, 삭제
+  - 카드 클릭 → 상세 모달 + 사진 갤러리
+- **추가/수정 시트**:
+  - 도시·장소명(쉼표로 여러 도시: `Kyoto, Nara` → 목록에 `Kyoto / Nara`)
+  - 국가 선택: 검색 가능한 80여 개국 목록(영문명 표시, 한글·ISO 검색), ISO-2 코드 자동 매칭 + 목록에 없는 나라 직접 입력
+  - 권역 자동 선택(국가 기준) + 수동 변경
+  - 상태: `가고 싶음` / `다녀옴 ✓`
+  - 다녀옴: 다녀온 날짜(date) · 연도(4자리) — 날짜를 고르면 연도 자동
+  - 가고 싶음: 목표 연도 빠른 선택(올해~+3년, 미정) · 목표 시기 · 예산
+  - 우선순위 ★1~5, 한 줄 메모
+- **여행지 상세 & 사진 갤러리**:
+  - 카드를 누르면 상세 모달: 국기, 나라 · 도시, 배지, 우선순위, 다녀온 날짜/목표 연도·시기·예산, 메모, 상태 전환·수정·삭제
+  - 사진 여러 장 업로드(`input[type=file] accept="image/*" multiple`) → 브라우저 캔버스로 **최대 1600px · WebP(q .82)** + 썸네일(600px)로 줄여 **IndexedDB**에 영구 보관, 용량이 크면 JPEG로 자동 폴백
+  - 3열 그리드, 사진 탭 → **전체화면 라이트박스**(이전/다음 버튼, ←/→ 키, 모바일 스와이프, 카운터, Esc/닫기)
+  - 사진별 삭제(×) · 여행지 삭제 시 그 여행지 사진도 함께 삭제
+  - 가고 싶은 곳에도 참고/캡처 사진 업로드 가능, 목록 카드에 `📷 N` 배지
+- **저장 & 동기화**:
+  - `localStorage` 즉시 저장 + `IndexedDB` 백업(`enp-travel` DB: `kv`, `photos`)
+  - JSON 내보내기/불러오기(여행지 정보만, 사진 제외)
+  - GitHub 암호화 동기화: 저장소 `e0ruv/enp-travel` · 파일 `data/travel.enc.json` · PIN `6160` · PBKDF2-SHA256(150,000) + AES-GCM. 토큰·PIN은 브라우저에만 저장되고, 삭제 표시(`del`)까지 병합한다. **사진은 용량이 커서 동기화·JSON에 포함하지 않고 이 기기에만 보관**
+- **디자인**: 애플 리퀴드 글래스, 다크(기본)/라이트 모드 토글(상단 버튼·설정), Apple 시스템 폰트 스택, 390px 모바일 ~ 1440px 데스크톱(2단 레이아웃)
+- **PWA**: `manifest.webmanifest`, 아이콘(192/512/maskable/apple-touch/favicon), 서비스 워커 오프라인 캐시
+
+## 기본 데이터
+
+처음 실행하면 아래 23곳이 들어 있다. 모두 영어 표기이며 사용자가 수정·삭제할 수 있다.
+
+- 다녀온 곳 (`visited`, 4곳): `2016 Japan · Sapporo`, `2018 Taiwan · Taipei`, `2024 Japan · Tokyo`, `2025 Turkey · Istanbul`
+- 가고 싶은 곳 (`wishlist`, 19곳 · 날짜 `미정`): Japan — Okinawa, Fukuoka / China — Shanghai, Chongqing / Hong Kong — Hong Kong / United States — New York, Los Angeles, Las Vegas / Spain — Barcelona, Madrid / United Kingdom — London / Russia — Moscow / France — Paris / Italy — Rome, Milan / Canada — Toronto, Vancouver / Indonesia — Bali / Singapore — Singapore
+
+시드 항목은 고정 시각으로 저장되므로 다른 기기에서 지운 기록(삭제 표시)이 항상 이기고 되살아나지 않는다.
+
+## 파일
+
+```
+index.html            화면 구조 (대시보드·목록·추가/수정 시트·상세/갤러리·라이트박스·설정)
+css/style.css         리퀴드 글래스 다크/라이트 테마
+js/app.js             상태·IndexedDB·사진 압축·라이트박스·테마·GitHub 암호화 동기화
+sw.js                 서비스 워커
+manifest.webmanifest  PWA 매니페스트
+icons/                icon.svg + PNG 아이콘 일체
+data/.gitkeep         data/travel.enc.json 이 올라갈 자리
+work/                 (gitignore) 아이콘 생성 스크립트·Playwright 검증·스크린샷
+```
+
+## GitHub Pages 배포 메모
+
+1. 저장소 `e0ruv/enp-travel` 생성 (public)
+2. 이 폴더를 `main`에 푸시
+3. `Settings → Pages → Deploy from a branch: main / (root)` → `https://e0ruv.github.io/enp-travel/`
+4. 설정 시트에 Fine-grained PAT(`e0ruv/enp-travel` Contents: Read and write) + PIN `6160` 입력
+
+## 검증
+
+Playwright(Chromium) 로컬 서버 검증: `work/verify.py` 102/102 통과, `work/verify_sync.py` 18/18 통과, 콘솔/페이지 에러 0건.
+
+- 초기 23곳·영어 표기·연도 배지·`미정` 19곳, 국기 이미지 23/23 로드(flagcdn, jp·tw·tr·cn·hk·us·es·gb·ru·fr·it·ca·id·sg 매칭)
+- 상태 필터(23/19/4), 권역 필터(유럽 7·일본 4 등), 검색(영문·한글 별칭), 정렬(다녀온 날짜순 → Istanbul→Tokyo→Taipei→Sapporo)
+- 원탭 상태 전환(오늘 날짜 자동 `2026.12`), 추가(Lisbon·Portugal 검색 선택·2028 예정·★5), 프리셋 추가(Kyoto, Nara · 2023.04), 수정, 삭제
+- 새로고침 유지(localStorage + IndexedDB), 사진 3장 업로드→WebP 1600px 압축·썸네일·IndexedDB 저장, 사진 삭제, 전체화면 라이트박스(다음/이전/키보드/Esc), 가고 싶은 곳 사진, 📷 N 뱃지, 새로고침 후 사진 유지
+- JSON 내보내기/불러오기, 모두 초기화, 다크↔라이트, 390px·1440px 가로 넘침 없음
+- GitHub 동기화: 가짜 API로 PUT 암호문 형식·평문 미포함·PIN 6160 복호화·자동 디바운스 푸시·새 기기 복원·틀린 PIN 오류·저장소 404 오류 검증
