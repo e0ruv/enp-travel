@@ -422,7 +422,6 @@
       budget,
       priority: clamp(parseInt(raw.priority, 10) || 3, 1, 5),
       memo: String(raw.memo || '').slice(0, 80),
-      sample: !!raw.sample,
       created: Number(raw.created) || Date.now(),
       updated: Number(raw.updated) || Date.now()
     };
@@ -768,10 +767,6 @@
     ).join('');
   }
 
-  function renderSampleRow() {
-    $('#sampleRow').hidden = !state.items.some(i => i.sample);
-  }
-
   function sortedFiltered() {
     const q = view.q.trim().toLowerCase();
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -868,7 +863,6 @@
     renderRegionChips();
     renderList();
     renderPresets();
-    renderSampleRow();
   }
 
   /* ================= toast / sheets ================= */
@@ -984,7 +978,7 @@
   function openItemSheet(item, preset, opts) {
     opts = opts || {};
     editId = item ? item.id : null;
-    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', memo: '', sample: false, created: Date.now(), updated: Date.now() };
+    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', memo: '', created: Date.now(), updated: Date.now() };
     form = item ? Object.assign({}, base, item) : base;
     if (preset) {
       form.name = preset.name;
@@ -1076,7 +1070,6 @@
       targetWhen,
       budget,
       memo: $('#fMemo').value.trim().slice(0, 80),
-      sample: form.sample,
       created: editId ? form.created : now,
       updated: now
     });
@@ -1107,20 +1100,6 @@
     if (openId === 'detailModal') closeSheet('detailModal');
     if ($('#lightbox').classList.contains('open')) closeLightbox();
     toast('여행지를 삭제했어요');
-  }
-
-  async function clearSamples() {
-    const samples = state.items.filter(i => i.sample);
-    if (!samples.length) return;
-    const now = Date.now();
-    for (let i = 0; i < samples.length; i++) {
-      state.del[samples[i].id] = now;
-      await removePhotosForItem(samples[i].id);
-    }
-    state.items = state.items.filter(i => !i.sample);
-    save();
-    renderAll();
-    toast('가고 싶은 곳 예시 ' + samples.length + '곳을 지웠어요');
   }
 
   function toggleStatus(id) {
@@ -1571,7 +1550,6 @@
       if (!b) return;
       openItemSheet(null, PRESETS[+b.dataset.preset]);
     });
-    $('#clearSamples').addEventListener('click', clearSamples);
 
     $('#nextRow').addEventListener('click', () => { if (nextId) openDetail(nextId); });
 
