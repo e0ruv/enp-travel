@@ -17,7 +17,7 @@
 <meta property="og:description" content="다녀온 곳과 가고 싶은 곳, 그리고 그곳에서 찍은 사진까지 한곳에.">
 <meta property="og:image" content="icons/icon-512.png?v=2">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -70,24 +70,11 @@
 
   <main class="layout">
     <div class="col col-a">
-      <!-- ===== 여권 현황 (요약) ===== -->
+      <!-- ===== 여권 헤더 ===== -->
       <section class="card summary" aria-label="여행 요약">
         <div class="sum-head">
           <span class="sum-brand">ENP PASSPORT</span>
           <span class="sum-date" id="heroToday">2026.12.16</span>
-        </div>
-
-        <div class="sum-top">
-          <div class="sum-count">
-            <span class="pass-label">VISITED</span>
-            <p class="sum-num"><b id="heroVisited">0</b><span class="sum-of">/ <span id="heroTotal">0</span></span></p>
-            <p class="hero-sub" id="heroSub">아직 여행지를 채워 보세요</p>
-          </div>
-          <div class="sum-ring">
-            <div class="donut-ring" id="donutRing"></div>
-            <span class="donut-txt" id="donutTxt">0%</span>
-            <em>완주율</em>
-          </div>
         </div>
 
         <div class="flight">
@@ -109,34 +96,6 @@
           </div>
         </div>
 
-        <div class="hero-bar-legend">
-          <span><i class="dot visited"></i>다녀옴 <b id="legendVisited">0곳</b></span>
-          <span><i class="dot wish"></i>가고 싶음 <b id="legendWish">0곳</b></span>
-        </div>
-
-        <div class="fields">
-          <div class="field-cell">
-            <span>총 기록</span>
-            <b id="statTotal">0곳</b>
-            <em>다녀온 곳 + 가고 싶은 곳</em>
-          </div>
-          <div class="field-cell">
-            <span>방문 국가</span>
-            <b id="statCountries">0개국</b>
-            <em id="statCountriesSub">아직 없음</em>
-          </div>
-          <div class="field-cell">
-            <span>방문 도시</span>
-            <b id="statCities">0곳</b>
-            <em id="statCitiesSub">아직 없음</em>
-          </div>
-          <div class="field-cell">
-            <span>가고 싶은 곳</span>
-            <b id="statWish">0곳</b>
-            <em id="statWishSub">아직 없음</em>
-          </div>
-        </div>
-
         <button class="next-row" id="nextRow" type="button" hidden>
           <span class="next-label">NEXT GATE</span>
           <span class="next-main" id="nextMain"></span>
@@ -151,13 +110,12 @@
             <h2>여행지 목록</h2>
             <span class="head-sub">BOARDING PASSES &amp; WISHLIST</span>
           </div>
-          <span class="pill soft" id="itemCount">0곳</span>
         </div>
 
         <div class="seg seg-status" id="statusSeg" role="group" aria-label="상태 필터">
-          <button class="seg-btn is-on" data-status="all" type="button" aria-pressed="true">전체 <i id="cntAll">0</i></button>
-          <button class="seg-btn" data-status="wishlist" type="button" aria-pressed="false">가고 싶은 곳 <i id="cntWish">0</i></button>
-          <button class="seg-btn" data-status="visited" type="button" aria-pressed="false">다녀온 곳 <i id="cntVisited">0</i></button>
+          <button class="seg-btn is-on" data-status="all" type="button" aria-pressed="true">전체</button>
+          <button class="seg-btn" data-status="wishlist" type="button" aria-pressed="false">가고 싶은 곳</button>
+          <button class="seg-btn" data-status="visited" type="button" aria-pressed="false">다녀온 곳</button>
         </div>
 
         <div class="tools">
@@ -453,6 +411,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

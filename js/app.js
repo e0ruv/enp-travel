@@ -809,39 +809,15 @@
 
   function renderHero() {
     const total = state.items.length;
-    const visited = state.items.filter(i => i.status === 'visited');
     const wish = state.items.filter(i => i.status === 'wishlist');
-    const v = visited.length, w = wish.length;
+    const v = total - wish.length;
     const pct = total ? Math.round(v / total * 100) : 0;
 
-    $('#heroVisited').textContent = String(v);
-    $('#heroTotal').textContent = String(total);
-    $('#donutTxt').textContent = pct + '%';
-    const ring = $('#donutRing');
-    if (ring) {
-      ring.style.setProperty('--p', String(pct));
-      ring.style.setProperty('--acc', pct > 0 ? 'var(--emerald)' : 'var(--stroke)');
-    }
+    /* 숫자 없이 비행선 위치로만 진행 정도를 보여 준다 */
     const fill = $('#heroBarFill');
     if (fill) fill.style.width = Math.max(pct, 1.5) + '%';
     const plane = $('#heroPlane');
     if (plane) plane.style.left = clamp(pct, 2, 99) + '%';
-    $('#legendVisited').textContent = v + '곳';
-    $('#legendWish').textContent = w + '곳';
-    $('#heroSub').innerHTML = total
-      ? '진행률 <b>' + pct + '%</b> · 남은 버킷 <b>' + w + '곳</b>'
-      : '아직 여행지를 채워 보세요';
-
-    $('#statTotal').textContent = total + '곳';
-    const countries = uniqueVisitedCountries(visited);
-    $('#statCountries').textContent = countries.length + '개국';
-    $('#statCountriesSub').textContent = countries.length ? (countries.slice(0, 3).join(', ') + (countries.length > 3 ? ' 외' : '')) : '아직 없음';
-    const cities = uniqueVisitedCities(visited);
-    $('#statCities').textContent = cities.length + '곳';
-    $('#statCitiesSub').textContent = cities.length ? (cities.slice(0, 3).join(', ') + (cities.length > 3 ? ' 외' : '')) : '아직 없음';
-    $('#statWish').textContent = w + '곳';
-    const withYear = wish.filter(i => i.targetYear).length;
-    $('#statWishSub').textContent = w ? ('목표 연도 지정 ' + withYear + '곳') : '아직 없음';
 
     /* 다음 목표: 우선순위 → 목표 연도 빠른 순 */
     const ranked = wish.slice().sort((a, b) => {
@@ -863,27 +839,18 @@
 
   /* ================= render: filters & list ================= */
   function renderStatusUI() {
-    const total = state.items.length;
-    const wish = state.items.filter(i => i.status === 'wishlist').length;
-    $('#cntAll').textContent = String(total);
-    $('#cntWish').textContent = String(wish);
-    $('#cntVisited').textContent = String(total - wish);
     $$('#statusSeg .seg-btn').forEach(b => {
       const on = b.dataset.status === view.status;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    $('#itemCount').textContent = total + '곳';
   }
 
   function renderRegionChips() {
-    const counts = { all: state.items.length };
-    REGION_ORDER.forEach(r => { counts[r] = 0; });
-    state.items.forEach(it => { if (counts[it.region] !== undefined) counts[it.region]++; });
-    let html = '<button class="f-chip' + (view.region === 'all' ? ' is-on' : '') + '" data-region="all" type="button" aria-pressed="' + (view.region === 'all') + '">전체 <i>' + counts.all + '</i></button>';
+    let html = '<button class="f-chip' + (view.region === 'all' ? ' is-on' : '') + '" data-region="all" type="button" aria-pressed="' + (view.region === 'all') + '">전체</button>';
     REGION_ORDER.forEach(r => {
       const on = view.region === r;
-      html += '<button class="f-chip' + (on ? ' is-on' : '') + '" data-region="' + r + '" type="button" style="--rg:' + REGIONS[r].color + '" aria-pressed="' + on + '"><span class="rg-dot"></span>' + REGIONS[r].label + ' <i>' + counts[r] + '</i></button>';
+      html += '<button class="f-chip' + (on ? ' is-on' : '') + '" data-region="' + r + '" type="button" style="--rg:' + REGIONS[r].color + '" aria-pressed="' + on + '"><span class="rg-dot"></span>' + REGIONS[r].label + '</button>';
     });
     $('#regionChips').innerHTML = html;
   }
@@ -957,14 +924,6 @@
     return letters ? letters.slice(0, 3).padEnd(3, 'X') : 'DEST';
   }
 
-  function yearBadge(it) {
-    const yr = yearInfo(it);
-    return '<span class="badge year ' + yr.cls + '">' + esc(yr.label) + '</span>';
-  }
-  function stampHtml(it) {
-    const y = it.visitedDate ? it.visitedDate.slice(0, 4) : (it.year ? String(it.year) : '—');
-    return '<span class="stamp" title="여권 도장 · ' + esc(y) + '">STAMPED<em>' + esc(y) + '</em></span>';
-  }
   function dataYear(it) {
     if (it.status !== 'visited') return '';
     if (it.visitedDate) return it.visitedDate.slice(0, 4);
@@ -983,37 +942,55 @@
     const firstVid = !!(first && isVideo(first));
     const thumbUrl = first && (!firstVid || first.thumb) ? photoUrl(first, 'thumb') : '';
     const visited = it.status === 'visited';
+    const yr = yearInfo(it);
     const dest = cityCode(it.name);
-    const ytxt = visited ? (dataYear(it) || '—') : '';
     const aria = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ' · ' + (visited ? '다녀옴' : '가고 싶음') + ' 상세 보기';
     return '<article class="trip ' + it.status + '" data-id="' + esc(it.id) + '" data-status="' + it.status + '" data-year="' + esc(dataYear(it)) + '" tabindex="0" role="button" aria-label="' + esc(aria) + '">'
-      + '<span class="trip-rule" style="--rg:var(--' + it.region + ')" aria-hidden="true"></span>'
+      + '<div class="tp-band" aria-hidden="true">'
+      +   '<span class="tp-band-air"><svg class="tp-band-ico"><use href="#i-plane"/></svg>ENP AIRLINES</span>'
+      +   '<span class="tp-band-name">BOARDING PASS</span>'
+      +   '<span class="tp-band-stub">BOARDING PASS</span>'
+      + '</div>'
+      + '<div class="trip-row">'
       + '<div class="trip-main">'
       +   '<div class="trip-body">'
-      +     '<div class="bp-top">'
-      +       flagHtml(it.iso2, 'sm')
-      +       (it.countryName ? '<span class="trip-country">' + esc(it.countryName) + '</span>' : '')
-      +       (it.priority >= 4 ? '<span class="trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
+      +     '<div class="bp-route">'
+      +       '<span class="bp-port from">'
+      +         '<em class="bp-lab">FROM</em>'
+      +         '<b class="bp-code">ICN</b>'
+      +         '<em class="bp-city">SEOUL</em>'
+      +       '</span>'
+      +       '<span class="bp-arc" aria-hidden="true">'
+      +         '<svg class="bp-arc-line" viewBox="0 0 64 18" preserveAspectRatio="none"><path d="M1 17C17 4 47 4 63 17"/></svg>'
+      +         '<svg class="bp-arc-plane"><use href="#i-plane"/></svg>'
+      +       '</span>'
+      +       '<span class="bp-port to">'
+      +         '<em class="bp-lab">TO</em>'
+      +         '<b class="bp-code">' + esc(dest) + '</b>'
+      +         '<em class="bp-city">' + flagHtml(it.iso2, 'sm') + '<span class="trip-cities">' + esc(citiesDisplay(it.name)) + '</span></em>'
+      +       '</span>'
       +     '</div>'
-      +     '<div class="trip-cities">' + esc(citiesDisplay(it.name)) + '</div>'
-      +     '<div class="bp-line">'
-      +       '<span class="bp-code">ICN</span>'
-      +       '<span class="bp-plane" aria-hidden="true"><svg><use href="#i-plane"/></svg></span>'
-      +       '<span class="bp-code to">' + esc(dest) + '</span>'
-      +       '<span class="bp-sep">·</span>'
-      +       (visited ? '<span class="bp-year">' + esc(ytxt) + '</span>' : '<span class="badge status wishlist">가고 싶음</span>')
-      +       '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
-      +       (phBadge ? '<span class="badge photo" data-photo-badge>' + phBadge + '</span>' : '')
+      +     '<div class="bp-fields">'
+      +       '<span class="bp-f"><em>PASSENGER</em><b>ENP</b></span>'
+      +       (it.countryName ? '<span class="bp-f grow"><em>COUNTRY</em><b class="trip-country">' + esc(it.countryName) + '</b></span>' : '')
+      +       '<span class="bp-f"><em>YEAR</em><b class="badge year ' + yr.cls + '">' + esc(yr.label) + '</b></span>'
+      +       '<span class="bp-f"><em>REGION</em><b class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</b></span>'
+      +       (phBadge ? '<span class="bp-f"><em>MEDIA</em><b class="badge photo" data-photo-badge>' + phBadge + '</b></span>' : '')
+      +       (it.priority >= 4 ? '<span class="bp-f trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
       +     '</div>'
       +     (meta ? '<div class="trip-meta">' + esc(meta) + '</div>' : '')
       +   '</div>'
+      +   '<span class="bp-vbar" aria-hidden="true"></span>'
       + '</div>'
       + '<div class="trip-stub' + (thumbUrl ? ' has-photo' : '') + (firstVid ? ' has-video' : '') + '"' + (thumbUrl ? ' style="--thumb:url(' + thumbUrl + ')"' : '') + '>'
       +   (firstVid ? '<span class="stub-play" aria-hidden="true">▶</span>' : '')
-      +   '<span class="bp-stub-label"><i></i>' + (visited ? 'BOARDED' : 'WISHLIST') + '</span>'
-      +   (visited
-            ? stampHtml(it)
-            : yearBadge(it) + '<em class="bp-open">OPEN TICKET</em>')
+      +   '<span class="stub-route" aria-hidden="true"><b>ICN</b><i></i><b>' + esc(dest) + '</b></span>'
+      +   '<span class="stub-state">'
+      +     '<span class="badge status ' + it.status + '">' + (visited ? 'BOARDED' : 'WISHLIST') + '</span>'
+      +     '<b class="stub-year">' + esc(visited ? (dataYear(it) || '—') : (it.targetYear || 'TBD')) + '</b>'
+      +   '</span>'
+      +   '<span class="stub-pax"><em>PAX</em>ENP</span>'
+      +   '<span class="stub-bars" aria-hidden="true"></span>'
       +   '<div class="trip-actions">'
       +     '<button class="act-toggle" data-act="toggle" type="button" title="' + (visited ? '가고 싶은 곳으로' : '다녀옴으로') + '" aria-label="' + (visited ? '가고 싶은 곳으로 되돌리기' : '다녀온 곳으로 바꾸기') + '"><svg><use href="#i-check"/></svg></button>'
       +     '<div class="trip-mini">'
@@ -1021,6 +998,7 @@
       +       '<button class="act del" data-act="del" type="button" title="삭제" aria-label="삭제"><svg><use href="#i-trash"/></svg></button>'
       +     '</div>'
       +   '</div>'
+      + '</div>'
       + '</div>'
       + '</article>';
   }
