@@ -12,17 +12,21 @@
 
   const REGIONS = {
     korea:  { label: '국내',      color: 'var(--korea)',  order: 0 },
-    japan:  { label: '일본',      color: 'var(--japan)',  order: 1 },
-    asia:   { label: '아시아',    color: 'var(--asia)',   order: 2 },
-    europe: { label: '유럽',      color: 'var(--europe)', order: 3 },
-    other:  { label: '미주/기타', color: 'var(--other)',  order: 4 }
+    asia:   { label: '아시아',    color: 'var(--asia)',   order: 1 },
+    europe: { label: '유럽',      color: 'var(--europe)', order: 2 },
+    other:  { label: '미주/기타', color: 'var(--other)',  order: 3 }
   };
-  const REGION_ORDER = ['korea', 'japan', 'asia', 'europe', 'other'];
+  const REGION_ORDER = ['korea', 'asia', 'europe', 'other'];
+  /* 예전 저장본·시드의 region('japan')은 아시아로 통합 */
+  function normRegion(r) {
+    if (r === 'japan') return 'asia';
+    return REGIONS[r] ? r : '';
+  }
 
   /* name (English), iso2, region, search aliases (English · 한국어) */
   const COUNTRY_RAW = [
     ['South Korea', 'kr', 'korea', 'Korea 대한민국 한국'],
-    ['Japan', 'jp', 'japan', '일본'],
+    ['Japan', 'jp', 'asia', '일본'],
     ['China', 'cn', 'asia', '중국'],
     ['Taiwan', 'tw', 'asia', '대만 타이완'],
     ['Hong Kong', 'hk', 'asia', '홍콩'],
@@ -114,8 +118,8 @@
   COUNTRIES.forEach(c => { COUNTRY_BY_ISO[c.iso] = c; });
 
   const PRESETS = [
-    { name: 'Tokyo', countryName: 'Japan', iso2: 'jp', region: 'japan', targetYear: 2027 },
-    { name: 'Osaka', countryName: 'Japan', iso2: 'jp', region: 'japan', targetYear: 2027 },
+    { name: 'Tokyo', countryName: 'Japan', iso2: 'jp', region: 'asia', targetYear: 2027 },
+    { name: 'Osaka', countryName: 'Japan', iso2: 'jp', region: 'asia', targetYear: 2027 },
     { name: 'Paris', countryName: 'France', iso2: 'fr', region: 'europe', targetYear: 2027 },
     { name: 'Interlaken', countryName: 'Switzerland', iso2: 'ch', region: 'europe', targetYear: 2027 },
     { name: 'Jeju', countryName: 'South Korea', iso2: 'kr', region: 'korea', targetYear: 2026 },
@@ -336,40 +340,47 @@
     return n;
   }
 
-  /* 기본 데이터: 실제 다녀온 여행 4곳 + 가고 싶은 곳 19곳 (날짜 미정) — 모두 영어 표기 */
+  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 19곳 (날짜 미정) — 모두 영어 표기
+     slot = '추가순' 정렬용 타임스탬프(초) · 기존 시드의 값을 유지해 새 시드만 사이에 끼운다
+     rev  = 이 시드가 추가된 시드 개정 번호 · 새 시드를 넣을 때마다 올린다 */
+  const SEED_REV = 3;
   const SEED_T = Date.parse('2026-12-16T08:50:00Z');
   const SEEDS = [
-    { id: 'seed-sapporo',   name: 'Sapporo',     countryName: 'Japan',          iso2: 'jp', region: 'japan',  status: 'visited',  year: 2016, priority: 3 },
-    { id: 'seed-taipei',    name: 'Taipei',      countryName: 'Taiwan',         iso2: 'tw', region: 'asia',   status: 'visited',  year: 2018, priority: 3 },
-    { id: 'seed-tokyo',     name: 'Tokyo',       countryName: 'Japan',          iso2: 'jp', region: 'japan',  status: 'visited',  year: 2024, priority: 3 },
-    { id: 'seed-istanbul',  name: 'Istanbul',    countryName: 'Turkey',         iso2: 'tr', region: 'asia',   status: 'visited',  year: 2025, priority: 3 },
-    { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'japan',  status: 'wishlist', priority: 3 },
-    { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'japan',  status: 'wishlist', priority: 3 },
-    { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3 },
-    { id: 'seed-chongqing', name: 'Chongqing',   countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3 },
-    { id: 'seed-hongkong',  name: 'Hong Kong',   countryName: 'Hong Kong',      iso2: 'hk', region: 'asia',   status: 'wishlist', priority: 3 },
-    { id: 'seed-newyork',   name: 'New York',    countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3 },
-    { id: 'seed-la',        name: 'Los Angeles', countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3 },
-    { id: 'seed-lasvegas',  name: 'Las Vegas',   countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3 },
-    { id: 'seed-barcelona', name: 'Barcelona',   countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-madrid',    name: 'Madrid',      countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-london',    name: 'London',      countryName: 'United Kingdom', iso2: 'gb', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-moscow',    name: 'Moscow',      countryName: 'Russia',         iso2: 'ru', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-paris',     name: 'Paris',       countryName: 'France',         iso2: 'fr', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-rome',      name: 'Rome',        countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-milan',     name: 'Milan',       countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3 },
-    { id: 'seed-toronto',   name: 'Toronto',     countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3 },
-    { id: 'seed-vancouver', name: 'Vancouver',   countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3 },
-    { id: 'seed-bali',      name: 'Bali',        countryName: 'Indonesia',      iso2: 'id', region: 'asia',   status: 'wishlist', priority: 3 },
-    { id: 'seed-singapore', name: 'Singapore',   countryName: 'Singapore',      iso2: 'sg', region: 'asia',   status: 'wishlist', priority: 3 }
+    { id: 'seed-sapporo',   name: 'Sapporo',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2016, priority: 3, slot: 23,   rev: 1 },
+    { id: 'seed-osaka',     name: 'Osaka',       countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2018, priority: 3, slot: 22.5, rev: 2 },
+    { id: 'seed-taipei',    name: 'Taipei',      countryName: 'Taiwan',         iso2: 'tw', region: 'asia',   status: 'visited',  year: 2018, priority: 3, slot: 22,   rev: 1 },
+    { id: 'seed-tokyo',     name: 'Tokyo',       countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2024, priority: 3, slot: 21,   rev: 1 },
+    { id: 'seed-istanbul',  name: 'Istanbul',    countryName: 'Turkey',         iso2: 'tr', region: 'asia',   status: 'visited',  year: 2025, priority: 3, slot: 20,   rev: 1 },
+    { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'wishlist', priority: 3, slot: 19,   rev: 1 },
+    { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'wishlist', priority: 3, slot: 18,   rev: 1 },
+    { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 17,   rev: 1 },
+    { id: 'seed-chongqing', name: 'Chongqing',   countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 16,   rev: 1 },
+    { id: 'seed-hongkong',  name: 'Hong Kong',   countryName: 'Hong Kong',      iso2: 'hk', region: 'asia',   status: 'wishlist', priority: 3, slot: 15,   rev: 1 },
+    { id: 'seed-newyork',   name: 'New York',    countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 14,   rev: 1 },
+    { id: 'seed-la',        name: 'Los Angeles', countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 13,   rev: 1 },
+    { id: 'seed-lasvegas',  name: 'Las Vegas',   countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 12,   rev: 1 },
+    { id: 'seed-barcelona', name: 'Barcelona',   countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3, slot: 11,   rev: 1 },
+    { id: 'seed-madrid',    name: 'Madrid',      countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3, slot: 10,   rev: 1 },
+    { id: 'seed-london',    name: 'London',      countryName: 'United Kingdom', iso2: 'gb', region: 'europe', status: 'wishlist', priority: 3, slot: 9,    rev: 1 },
+    { id: 'seed-moscow',    name: 'Moscow',      countryName: 'Russia',         iso2: 'ru', region: 'europe', status: 'wishlist', priority: 3, slot: 8,    rev: 1 },
+    { id: 'seed-paris',     name: 'Paris',       countryName: 'France',         iso2: 'fr', region: 'europe', status: 'wishlist', priority: 3, slot: 7,    rev: 1 },
+    { id: 'seed-rome',      name: 'Rome',        countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 6,    rev: 1 },
+    { id: 'seed-milan',     name: 'Milan',       countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 5,    rev: 1 },
+    { id: 'seed-toronto',   name: 'Toronto',     countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 4,    rev: 1 },
+    { id: 'seed-vancouver', name: 'Vancouver',   countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 3,    rev: 1 },
+    { id: 'seed-bali',      name: 'Bali',        countryName: 'Indonesia',      iso2: 'id', region: 'asia',   status: 'wishlist', priority: 3, slot: 2,    rev: 1 },
+    { id: 'seed-singapore', name: 'Singapore',   countryName: 'Singapore',      iso2: 'sg', region: 'asia',   status: 'wishlist', priority: 3, slot: 1,    rev: 1 }
   ];
 
+  function seedItem(s) {
+    return normalizeItem(Object.assign({}, s, { created: SEED_T + s.slot * 1000, updated: SEED_T + s.slot * 1000 }));
+  }
+
   function seedState() {
-    /* 추가순(최신 created 먼저) 정렬에서 SEEDS 순서 그대로 보이도록 created를 역순으로 둔다 */
-    const n = SEEDS.length;
     return {
       v: 1,
-      items: SEEDS.map((s, i) => normalizeItem(Object.assign({}, s, { created: SEED_T + (n - i) * 1000, updated: SEED_T + (n - i) * 1000 }))).filter(Boolean),
+      seedRev: SEED_REV,
+      items: SEEDS.map(seedItem).filter(Boolean),
       del: {},
       savedAt: 0
     };
@@ -392,7 +403,7 @@
       const hit = findCountryExact(countryName);
       if (hit) { iso2 = hit.iso; if (!countryName) countryName = hit.name; }
     }
-    const region = REGIONS[raw.region] ? raw.region : (known ? known.region : 'other');
+    const region = normRegion(raw.region) || (known ? known.region : 'other');
     const status = raw.status === 'visited' ? 'visited' : 'wishlist';
     let visitedDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.visitedDate || '') ? raw.visitedDate : '';
     let year = toYear(raw.year);
@@ -436,6 +447,22 @@
       Object.keys(raw.del).slice(0, 4000).forEach(k => { const v = Number(raw.del[k]); if (isFinite(v)) s.del[k] = v; });
     }
     s.items = s.items.filter(it => !(s.del[it.id] && s.del[it.id] >= it.updated));
+    /* 기존 사용자: 저장된 기록·사진은 그대로 두고, 그 뒤에 추가된 기본 시드만 합쳐 넣는다.
+       한 번 합친 뒤에는 seedRev가 올라가므로 지운 시드가 다시 살아나지 않는다. */
+    const rev = Number(raw.seedRev) || 1;
+    if (rev < SEED_REV) {
+      const have = {};
+      s.items.forEach(it => { have[it.id] = true; });
+      SEEDS.forEach(seed => {
+        const sr = Number(seed.rev) || 1;
+        if (sr <= rev || sr > SEED_REV || have[seed.id]) return;
+        const it = seedItem(seed);
+        if (!it) return;
+        if (s.del[it.id] && s.del[it.id] >= it.updated) return;
+        s.items.push(it);
+      });
+    }
+    s.seedRev = Math.max(rev, SEED_REV);
     s.savedAt = Number(raw.savedAt) || 0;
     return s;
   }
@@ -459,9 +486,21 @@
     queueSync();
   }
 
-  /* ================= photos (IndexedDB) ================= */
+  /* ================= photos & videos (IndexedDB) ================= */
   let photos = [];
   const photoUrlCache = new Map();
+  /* 같은 저장소(photos)에 사진과 동영상을 함께 둔다 · 동영상은 kind:'video' · thumb = 첫 프레임 포스터 */
+  function isVideo(p) { return !!(p && (p.kind === 'video' || (p.mime && String(p.mime).indexOf('video/') === 0))); }
+  function bytesLabel(n) {
+    n = Number(n) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+  function durLabel(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    return Math.floor(sec / 60) + ':' + pad(sec % 60);
+  }
   function photoUrl(p, kind) {
     const k = p.id + ':' + kind;
     if (photoUrlCache.has(k)) return photoUrlCache.get(k);
@@ -485,6 +524,14 @@
     for (let i = 0; i < photos.length; i++) if (photos[i].itemId === itemId) n++;
     return n;
   }
+  function mediaCounts(itemId) {
+    let img = 0, vid = 0;
+    for (let i = 0; i < photos.length; i++) {
+      if (photos[i].itemId !== itemId) continue;
+      if (isVideo(photos[i])) vid++; else img++;
+    }
+    return { img, vid };
+  }
   function photosOf(itemId) {
     return photos.filter(p => p.itemId === itemId).sort((a, b) => (a.created || 0) - (b.created || 0));
   }
@@ -503,7 +550,7 @@
     }
     return loadImageEl(file);
   }
-  function srcSize(src) { return { w: src.width || src.naturalWidth || 0, h: src.height || src.naturalHeight || 0 }; }
+  function srcSize(src) { return { w: src.videoWidth || src.width || src.naturalWidth || 0, h: src.videoHeight || src.height || src.naturalHeight || 0 }; }
   function drawToBlob(src, maxDim, quality, type) {
     const sz = srcSize(src);
     if (!sz.w || !sz.h) return Promise.resolve(null);
@@ -544,44 +591,117 @@
     if (!full) throw new Error('사진을 변환하지 못했어요');
     return { full: full.blob, thumb: thumb.blob, w: full.w, h: full.h };
   }
+  const VID_EXT = /\.(mp4|m4v|mov|webm|ogv|ogg|3gp|mkv)$/i;
+  function isVideoFile(f) { return !!(f && ((f.type && f.type.indexOf('video/') === 0) || VID_EXT.test(f.name || ''))); }
+  /* 동영상: 원본 Blob은 그대로 두고, 0.1초 부근 첫 프레임을 WebP 포스터로 뽑는다 (실패하면 null) */
+  function videoPoster(file, maxDim) {
+    return new Promise(resolve => {
+      let url = '';
+      try { url = URL.createObjectURL(file); } catch (e) { resolve(null); return; }
+      const v = document.createElement('video');
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto';
+      let done = false;
+      const finish = out => {
+        if (done) return; done = true;
+        clearTimeout(timer);
+        try { v.pause(); } catch (e) { /* ignore */ }
+        v.removeAttribute('src');
+        try { v.load(); } catch (e) { /* ignore */ }
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
+        resolve(out);
+      };
+      const grab = () => {
+        const dur = isFinite(v.duration) ? v.duration : 0;
+        drawToBlob(v, maxDim, 0.78, 'image/webp').then(res => {
+          if (res) finish({ blob: res.blob, w: res.w, h: res.h, duration: dur });
+          else finish(dur ? { blob: null, w: 0, h: 0, duration: dur } : null);
+        });
+      };
+      const timer = setTimeout(() => finish(null), 9000);
+      v.addEventListener('loadeddata', () => {
+        const dur = isFinite(v.duration) ? v.duration : 0;
+        const t = dur ? Math.min(0.1, dur / 2) : 0.1;
+        try { v.currentTime = t; } catch (e) { grab(); }
+      }, { once: true });
+      v.addEventListener('seeked', grab, { once: true });
+      v.addEventListener('error', () => finish(null), { once: true });
+      v.src = url;
+      try { v.load(); } catch (e) { /* ignore */ }
+    });
+  }
   async function addPhotoFiles(fileArr) {
     const files = (Array.isArray(fileArr) ? fileArr : Array.from(fileArr || [])).filter(f =>
-      f && ((f.type && f.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(f.name || ''))
+      f && (isVideoFile(f) || (f.type && f.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(f.name || ''))
     );
-    if (!files.length) { toast('이미지 파일만 올릴 수 있어요'); return; }
+    if (!files.length) { toast('사진·동영상 파일만 올릴 수 있어요'); return; }
     if (!detailId) return;
     const itemId = detailId;
     const busy = $('#photoBusy');
     const btn = $('#photoAddBtn');
     btn.disabled = true;
     busy.hidden = false;
-    let added = 0, failed = 0;
+    let addedImg = 0, addedVid = 0, failed = 0, vidBytes = 0, lostPoster = 0;
     for (let i = 0; i < files.length; i++) {
-      busy.textContent = '사진 저장 중… (' + (i + 1) + '/' + files.length + ')';
+      const f = files[i];
+      const vid = isVideoFile(f);
+      busy.textContent = (vid ? '동영상 저장 중… ' : '사진 저장 중… ') + '(' + (i + 1) + '/' + files.length + ')' + (vid ? ' · ' + bytesLabel(f.size) : '');
       try {
-        const c = await compressPhoto(files[i]);
-        const p = {
-          id: uid() + 'p' + i,
-          itemId,
-          full: c.full,
-          thumb: c.thumb,
-          w: c.w,
-          h: c.h,
-          size: c.full.size || 0,
-          name: String(files[i].name || '').slice(0, 60),
-          created: Date.now() + i
-        };
+        let p;
+        if (vid) {
+          const meta = await videoPoster(f, MAX_THUMB);
+          p = {
+            id: uid() + 'p' + i,
+            itemId,
+            kind: 'video',
+            full: f,
+            thumb: meta && meta.blob ? meta.blob : null,
+            w: meta ? meta.w : 0,
+            h: meta ? meta.h : 0,
+            dur: meta ? meta.duration : 0,
+            mime: String(f.type || ''),
+            size: Number(f.size) || 0,
+            name: String(f.name || '').slice(0, 60),
+            created: Date.now() + i
+          };
+          if (!p.thumb) lostPoster++;
+          vidBytes += p.size;
+        } else {
+          const c = await compressPhoto(f);
+          p = {
+            id: uid() + 'p' + i,
+            itemId,
+            kind: 'image',
+            full: c.full,
+            thumb: c.thumb,
+            w: c.w,
+            h: c.h,
+            size: c.full.size || 0,
+            name: String(f.name || '').slice(0, 60),
+            created: Date.now() + i
+          };
+        }
         await idb.photoPut(p);
         photos.push(p);
-        added++;
+        if (vid) addedVid++; else addedImg++;
       } catch (e) { failed++; }
     }
     busy.hidden = true;
     btn.disabled = false;
     renderList();
     if (detailId === itemId && openId === 'detailModal') { renderPhotos(); renderDetailBadges(); }
-    if (added) toast('사진 ' + added + '장을 추가했어요' + (failed ? ' · ' + failed + '장은 열지 못했어요' : ''));
-    else toast('사진을 추가하지 못했어요 · 다른 이미지로 해 주세요');
+    const parts = [];
+    if (addedImg) parts.push('사진 ' + addedImg + '장');
+    if (addedVid) parts.push('동영상 ' + addedVid + '개(' + bytesLabel(vidBytes) + ')');
+    if (parts.length) {
+      let msg = parts.join(' · ') + '를 추가했어요';
+      if (failed) msg += ' · ' + failed + '개는 열지 못했어요';
+      else if (lostPoster) msg += ' · 미리보기를 못 뽑아 기본 아이콘으로 표시돼요';
+      toast(msg);
+    } else {
+      toast('추가하지 못했어요 · 다른 사진이나 동영상으로 해 주세요');
+    }
   }
   async function deletePhoto(photoId) {
     const idx = photos.findIndex(p => p.id === photoId);
@@ -596,7 +716,7 @@
     }
     if (openId === 'detailModal') { renderPhotos(); renderDetailBadges(); }
     renderList();
-    toast('사진을 삭제했어요');
+    toast('삭제했어요');
   }
   async function removePhotosForItem(itemId) {
     const gone = photos.filter(p => p.itemId === itemId);
@@ -647,13 +767,19 @@
     }
     return parts.join(' · ');
   }
+  function mediaBadgeText(mc) {
+    if (!mc.img && !mc.vid) return '';
+    if (!mc.vid) return '📷 ' + mc.img;
+    return (mc.img ? '📷 ' + mc.img + ' ' : '') + '🎬 ' + mc.vid;
+  }
   function badgesHtml(it, withPhoto) {
     const yr = yearInfo(it);
-    const ph = withPhoto ? photoCount(it.id) : 0;
+    const mc = withPhoto ? mediaCounts(it.id) : { img: 0, vid: 0 };
+    const ph = mediaBadgeText(mc);
     return '<span class="badge status ' + it.status + '">' + (it.status === 'visited' ? '다녀옴 ✓' : '가고 싶음') + '</span>'
       + '<span class="badge year ' + yr.cls + '">' + esc(yr.label) + '</span>'
       + '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
-      + (ph ? '<span class="badge photo" data-photo-badge>📷 ' + ph + '</span>' : '');
+      + (ph ? '<span class="badge photo" data-photo-badge>' + ph + '</span>' : '');
   }
   function searchHay(it) {
     const yr = yearInfo(it);
@@ -702,7 +828,6 @@
     if (plane) plane.style.left = clamp(pct, 2, 99) + '%';
     $('#legendVisited').textContent = v + '곳';
     $('#legendWish').textContent = w + '곳';
-    $('#legendRate').textContent = pct + '%';
     $('#heroSub').innerHTML = total
       ? '진행률 <b>' + pct + '%</b> · 남은 버킷 <b>' + w + '곳</b>'
       : '아직 여행지를 채워 보세요';
@@ -852,9 +977,11 @@
 
   function tripHtml(it) {
     const meta = metaLine(it);
-    const ph = photoCount(it.id);
-    const first = ph ? firstPhoto(it) : null;
-    const thumbUrl = first ? photoUrl(first, 'thumb') : '';
+    const mc = mediaCounts(it.id);
+    const phBadge = mediaBadgeText(mc);
+    const first = (mc.img || mc.vid) ? firstPhoto(it) : null;
+    const firstVid = !!(first && isVideo(first));
+    const thumbUrl = first && (!firstVid || first.thumb) ? photoUrl(first, 'thumb') : '';
     const visited = it.status === 'visited';
     const dest = cityCode(it.name);
     const ytxt = visited ? (dataYear(it) || '—') : '';
@@ -876,12 +1003,13 @@
       +       '<span class="bp-sep">·</span>'
       +       (visited ? '<span class="bp-year">' + esc(ytxt) + '</span>' : '<span class="badge status wishlist">가고 싶음</span>')
       +       '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
-      +       (ph ? '<span class="badge photo" data-photo-badge>📷 ' + ph + '</span>' : '')
+      +       (phBadge ? '<span class="badge photo" data-photo-badge>' + phBadge + '</span>' : '')
       +     '</div>'
       +     (meta ? '<div class="trip-meta">' + esc(meta) + '</div>' : '')
       +   '</div>'
       + '</div>'
-      + '<div class="trip-stub' + (thumbUrl ? ' has-photo' : '') + '"' + (thumbUrl ? ' style="--thumb:url(' + thumbUrl + ')"' : '') + '>'
+      + '<div class="trip-stub' + (thumbUrl ? ' has-photo' : '') + (firstVid ? ' has-video' : '') + '"' + (thumbUrl ? ' style="--thumb:url(' + thumbUrl + ')"' : '') + '>'
+      +   (firstVid ? '<span class="stub-play" aria-hidden="true">▶</span>' : '')
       +   '<span class="bp-stub-label"><i></i>' + (visited ? 'BOARDED' : 'WISHLIST') + '</span>'
       +   (visited
             ? stampHtml(it)
@@ -1204,18 +1332,26 @@
     const it = state.items.find(x => x.id === detailId);
     if (!it) return;
     const list = photosOf(it.id);
-    $('#photoTitle').textContent = it.status === 'visited' ? '여행 사진' : '참고 사진';
-    $('#photoCount').textContent = list.length + '장';
+    const mc = mediaCounts(it.id);
+    const hasVid = mc.vid > 0;
+    $('#photoTitle').textContent = (it.status === 'visited' ? '여행 사진' : '참고 사진') + (hasVid ? ' · 영상' : '');
+    $('#photoCount').textContent = hasVid ? (list.length + '개') : (list.length + '장');
     $('#photoEmptySub').textContent = it.status === 'visited'
-      ? '다녀온 사진을 여러 장 올려 보세요 · 사진을 누르면 크게 볼 수 있어요'
-      : '가고 싶은 풍경이나 참고 사진을 올려 보세요 · 사진을 누르면 크게 볼 수 있어요';
+      ? '다녀온 사진과 영상을 여러 개 올려 보세요 · 누르면 크게 볼 수 있어요'
+      : '가고 싶은 풍경이나 참고 사진·영상을 올려 보세요 · 누르면 크게 볼 수 있어요';
     const grid = $('#photoGrid');
-    grid.innerHTML = list.map((p, i) =>
-      '<div class="ph" data-photo="' + esc(p.id) + '" role="button" tabindex="0" aria-label="사진 ' + (i + 1) + ' 크게 보기">'
-      + '<img src="' + photoUrl(p, 'thumb') + '" alt="여행 사진 ' + (i + 1) + '" loading="lazy" decoding="async">'
-      + '<button class="ph-del" data-photo-del="' + esc(p.id) + '" type="button" aria-label="사진 삭제" title="사진 삭제"><svg><use href="#i-x"/></svg></button>'
-      + '</div>'
-    ).join('');
+    grid.innerHTML = list.map((p, i) => {
+      const vid = isVideo(p);
+      const poster = vid ? (p.thumb ? photoUrl(p, 'thumb') : '') : photoUrl(p, 'thumb');
+      const body = poster
+        ? '<img src="' + poster + '" alt="' + (vid ? '여행 영상 ' : '여행 사진 ') + (i + 1) + '" loading="lazy" decoding="async">'
+        : '<span class="ph-vfall" aria-hidden="true"><svg><use href="#i-video"/></svg></span>';
+      return '<div class="ph' + (vid ? ' is-video' : '') + '" data-photo="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + (vid ? '영상 ' + (i + 1) + ' 재생하기' : '사진 ' + (i + 1) + ' 크게 보기') + '">'
+        + body
+        + (vid ? '<span class="ph-play" aria-hidden="true">▶</span>' + (p.dur ? '<span class="ph-dur">' + durLabel(p.dur) + '</span>' : '') : '')
+        + '<button class="ph-del" data-photo-del="' + esc(p.id) + '" type="button" aria-label="' + (vid ? '영상' : '사진') + ' 삭제" title="삭제"><svg><use href="#i-x"/></svg></button>'
+        + '</div>';
+    }).join('');
     grid.hidden = !list.length;
     $('#photoEmpty').hidden = !!list.length;
   }
@@ -1268,20 +1404,45 @@
   /* ================= lightbox ================= */
   let lbList = [];
   let lbIndex = 0;
+  function stopLbVideo() {
+    const v = $('#lbVideo');
+    if (!v) return;
+    try { v.pause(); } catch (e) { /* ignore */ }
+    v.classList.remove('is-on');
+    v.removeAttribute('src');
+    v.removeAttribute('poster');
+    try { v.load(); } catch (e) { /* ignore */ }
+  }
   function renderLightbox() {
     const p = lbList[lbIndex];
     if (!p) { closeLightbox(); return; }
+    stopLbVideo();
     const img = $('#lbImg');
-    img.src = photoUrl(p, 'full');
-    img.alt = '여행 사진 ' + (lbIndex + 1);
+    const vid = $('#lbVideo');
+    if (isVideo(p)) {
+      img.hidden = true;
+      img.removeAttribute('src');
+      if (p.thumb) vid.poster = photoUrl(p, 'thumb'); else vid.removeAttribute('poster');
+      vid.classList.add('is-on');
+      vid.src = photoUrl(p, 'full');
+      try { vid.load(); } catch (e) { /* ignore */ }
+      try {
+        const pr = vid.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      } catch (e) { /* ignore */ }
+    } else {
+      img.hidden = false;
+      img.src = photoUrl(p, 'full');
+      img.alt = '여행 사진 ' + (lbIndex + 1);
+      img.style.animation = 'none';
+      void img.offsetWidth;
+      img.style.animation = '';
+    }
     $('#lbCounter').textContent = (lbIndex + 1) + ' / ' + lbList.length;
     const it = state.items.find(x => x.id === detailId);
-    $('#lbCaption').textContent = it ? ((it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ((it.visitedDate || it.year) ? ' · ' + yearInfo(it).label : '')) : '';
+    $('#lbCaption').textContent = it ? ((it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ((it.visitedDate || it.year) ? ' · ' + yearInfo(it).label : '') + (isVideo(p) ? ' · 영상' : '')) : '';
     $('#lbPrev').disabled = lbList.length < 2;
     $('#lbNext').disabled = lbList.length < 2;
-    img.style.animation = 'none';
-    void img.offsetWidth;
-    img.style.animation = '';
   }
   function openLightbox(photoId) {
     const list = photosOf(detailId);
@@ -1298,7 +1459,9 @@
     const lb = $('#lightbox');
     lb.classList.remove('open');
     lb.setAttribute('aria-hidden', 'true');
+    stopLbVideo();
     const img = $('#lbImg');
+    img.hidden = false;
     img.removeAttribute('src');
     lbList = [];
   }
@@ -1418,6 +1581,7 @@
   function snapshot() {
     return {
       v: 1,
+      seedRev: state.seedRev || SEED_REV,
       app: 'enp-travel',
       items: state.items,
       del: state.del,
@@ -1892,16 +2056,21 @@
     renderSync();
 
     /* localStorage가 비어 있으면 IndexedDB 사본을 쓴다 */
-    const hasLS = !!readLS();
+    const lsRaw = readLS();
+    const hasLS = !!lsRaw;
+    let migrated = hasLS && (Number(lsRaw.seedRev) || 1) < SEED_REV;
     if (!hasLS) {
       const saved = await idb.get('state');
       if (saved && saved.items) {
+        if ((Number(saved.seedRev) || 1) < SEED_REV) migrated = true;
         state = normalizeState(saved);
         renderAll();
       } else {
         idb.set('state', JSON.parse(JSON.stringify(state)));
       }
     }
+    /* 새 시드가 합쳐졌으면 저장(로컬 + 동기화) */
+    if (migrated) save();
 
     /* 사진 불러오기 (+ 없는 여행지의 고아 사진 정리) */
     try {
