@@ -802,6 +802,36 @@
     return arr;
   }
 
+  /* 도시 → 공항 코드 (탑승권 노선 표기용 · 모르는 도시는 이름에서 3글자) */
+  const CITY_CODE = {
+    'sapporo': 'CTS', 'taipei': 'TPE', 'tokyo': 'NRT', 'istanbul': 'IST', 'okinawa': 'OKA',
+    'fukuoka': 'FUK', 'shanghai': 'PVG', 'chongqing': 'CKG', 'hong kong': 'HKG', 'new york': 'JFK',
+    'los angeles': 'LAX', 'las vegas': 'LAS', 'barcelona': 'BCN', 'madrid': 'MAD', 'london': 'LHR',
+    'moscow': 'SVO', 'paris': 'CDG', 'rome': 'FCO', 'milan': 'MXP', 'toronto': 'YYZ',
+    'vancouver': 'YVR', 'bali': 'DPS', 'singapore': 'SIN', 'lisbon': 'LIS', 'porto': 'OPO',
+    'kyoto': 'KIX', 'nara': 'KIX', 'osaka': 'KIX', 'seoul': 'ICN', 'busan': 'PUS', 'jeju': 'CJU',
+    'bangkok': 'BKK', 'hanoi': 'HAN', 'ho chi minh': 'SGN', 'danang': 'DAD', 'manila': 'MNL',
+    'kuala lumpur': 'KUL', 'jakarta': 'CGK', 'sydney': 'SYD', 'melbourne': 'MEL', 'auckland': 'AKL',
+    'dubai': 'DXB', 'doha': 'DOH', 'new delhi': 'DEL', 'mumbai': 'BOM', 'cairo': 'CAI',
+    'athens': 'ATH', 'santorini': 'JTR', 'berlin': 'BER', 'munich': 'MUC', 'frankfurt': 'FRA',
+    'amsterdam': 'AMS', 'brussels': 'BRU', 'zurich': 'ZRH', 'geneva': 'GVA', 'vienna': 'VIE',
+    'prague': 'PRG', 'budapest': 'BUD', 'warsaw': 'WAW', 'stockholm': 'ARN', 'oslo': 'OSL',
+    'copenhagen': 'CPH', 'helsinki': 'HEL', 'reykjavik': 'KEF', 'dublin': 'DUB', 'edinburgh': 'EDI',
+    'chicago': 'ORD', 'san francisco': 'SFO', 'seattle': 'SEA', 'boston': 'BOS', 'washington': 'IAD',
+    'miami': 'MIA', 'honolulu': 'HNL', 'mexico city': 'MEX', 'cancun': 'CUN', 'rio de janeiro': 'GIG',
+    'sao paulo': 'GRU', 'buenos aires': 'EZE', 'lima': 'LIM', 'santiago': 'SCL', 'marrakech': 'RAK',
+    'cape town': 'CPT', 'nairobi': 'NBO', 'tel aviv': 'TLV', 'macau': 'MFM', 'taipei city': 'TPE'
+  };
+  function cityCode(name) {
+    const key = String(name || '').trim().toLowerCase();
+    if (CITY_CODE[key]) return CITY_CODE[key];
+    const first = splitCities(name)[0] || '';
+    const k2 = first.trim().toLowerCase();
+    if (CITY_CODE[k2]) return CITY_CODE[k2];
+    const letters = first.replace(/[^A-Za-z]/g, '').toUpperCase();
+    return letters ? letters.slice(0, 3).padEnd(3, 'X') : 'DEST';
+  }
+
   function yearBadge(it) {
     const yr = yearInfo(it);
     return '<span class="badge year ' + yr.cls + '">' + esc(yr.label) + '</span>';
@@ -821,39 +851,47 @@
   }
 
   function tripHtml(it) {
-    const yr = yearInfo(it);
     const meta = metaLine(it);
     const ph = photoCount(it.id);
     const first = ph ? firstPhoto(it) : null;
     const thumbUrl = first ? photoUrl(first, 'thumb') : '';
-    const aria = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ' · ' + (it.status === 'visited' ? '다녀옴' : '가고 싶음') + ' 상세 보기';
+    const visited = it.status === 'visited';
+    const dest = cityCode(it.name);
+    const ytxt = visited ? (dataYear(it) || '—') : '';
+    const aria = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ' · ' + (visited ? '다녀옴' : '가고 싶음') + ' 상세 보기';
     return '<article class="trip ' + it.status + '" data-id="' + esc(it.id) + '" data-status="' + it.status + '" data-year="' + esc(dataYear(it)) + '" tabindex="0" role="button" aria-label="' + esc(aria) + '">'
       + '<span class="trip-rule" style="--rg:var(--' + it.region + ')" aria-hidden="true"></span>'
-      + (thumbUrl ? '<span class="trip-wash" style="background-image:url(' + thumbUrl + ')" aria-hidden="true"></span>' : '')
       + '<div class="trip-main">'
-      +   flagHtml(it.iso2, '')
       +   '<div class="trip-body">'
-      +     '<div class="trip-title">'
+      +     '<div class="bp-top">'
+      +       flagHtml(it.iso2, 'sm')
       +       (it.countryName ? '<span class="trip-country">' + esc(it.countryName) + '</span>' : '')
+      +       (it.priority >= 4 ? '<span class="trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
       +     '</div>'
       +     '<div class="trip-cities">' + esc(citiesDisplay(it.name)) + '</div>'
-      +     '<div class="trip-tags">'
-      +       (it.status === 'visited'
-                ? stampHtml(it)
-                : '<span class="badge status wishlist">가고 싶음</span>' + yearBadge(it))
+      +     '<div class="bp-line">'
+      +       '<span class="bp-code">ICN</span>'
+      +       '<span class="bp-plane" aria-hidden="true"><svg><use href="#i-plane"/></svg></span>'
+      +       '<span class="bp-code to">' + esc(dest) + '</span>'
+      +       '<span class="bp-sep">·</span>'
+      +       (visited ? '<span class="bp-year">' + esc(ytxt) + '</span>' : '<span class="badge status wishlist">가고 싶음</span>')
       +       '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
       +       (ph ? '<span class="badge photo" data-photo-badge>📷 ' + ph + '</span>' : '')
-      +       (it.priority >= 4 ? '<span class="trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
       +     '</div>'
       +     (meta ? '<div class="trip-meta">' + esc(meta) + '</div>' : '')
       +   '</div>'
-      +   (thumbUrl ? '<span class="trip-thumb" style="background-image:url(' + thumbUrl + ')" aria-hidden="true"></span>' : '')
       + '</div>'
-      + '<div class="trip-actions">'
-      +   '<button class="act-toggle" data-act="toggle" type="button" title="' + (it.status === 'visited' ? '가고 싶은 곳으로' : '다녀옴으로') + '" aria-label="' + (it.status === 'visited' ? '가고 싶은 곳으로 되돌리기' : '다녀온 곳으로 바꾸기') + '"><svg><use href="#i-check"/></svg></button>'
-      +   '<div class="trip-mini">'
-      +     '<button class="act" data-act="edit" type="button" title="수정" aria-label="수정"><svg><use href="#i-pencil"/></svg></button>'
-      +     '<button class="act del" data-act="del" type="button" title="삭제" aria-label="삭제"><svg><use href="#i-trash"/></svg></button>'
+      + '<div class="trip-stub' + (thumbUrl ? ' has-photo' : '') + '"' + (thumbUrl ? ' style="--thumb:url(' + thumbUrl + ')"' : '') + '>'
+      +   '<span class="bp-stub-label"><i></i>' + (visited ? 'BOARDED' : 'WISHLIST') + '</span>'
+      +   (visited
+            ? stampHtml(it)
+            : yearBadge(it) + '<em class="bp-open">OPEN TICKET</em>')
+      +   '<div class="trip-actions">'
+      +     '<button class="act-toggle" data-act="toggle" type="button" title="' + (visited ? '가고 싶은 곳으로' : '다녀옴으로') + '" aria-label="' + (visited ? '가고 싶은 곳으로 되돌리기' : '다녀온 곳으로 바꾸기') + '"><svg><use href="#i-check"/></svg></button>'
+      +     '<div class="trip-mini">'
+      +       '<button class="act" data-act="edit" type="button" title="수정" aria-label="수정"><svg><use href="#i-pencil"/></svg></button>'
+      +       '<button class="act del" data-act="del" type="button" title="삭제" aria-label="삭제"><svg><use href="#i-trash"/></svg></button>'
+      +     '</div>'
       +   '</div>'
       + '</div>'
       + '</article>';
@@ -1185,7 +1223,7 @@
     const it = state.items.find(x => x.id === detailId);
     if (!it) return;
     $('#detailFlag').outerHTML = flagHtml(it.iso2, 'xl', 'detailFlag');
-    $('#detailKicker').textContent = (it.countryName || 'TRAVEL LOG') + ' · ' + REGIONS[it.region].label;
+    $('#detailKicker').textContent = (it.countryName || 'DESTINATION') + ' · ' + REGIONS[it.region].label;
     $('#detailTitle').textContent = citiesDisplay(it.name);
     const yr = yearInfo(it);
     const stamp = $('#detailStamp');
