@@ -267,7 +267,8 @@ a{color:inherit}
   .pass-visit b{font-size:54px}
   .field-cell b{font-size:15px}
   .trip{padding:12px 10px 12px 15px}
-  .trip-cities{font-size:21px}
+  .trip-cities{font-size:22px}
+  .trip-country{font-size:11.5px}
   .trip-meta{-webkit-line-clamp:1}
 }
 
@@ -538,8 +539,8 @@ a{color:inherit}
 .trip-body{min-width:0;flex:1 1 auto}
 .trip-title{display:flex;align-items:baseline;gap:5px;min-width:0;line-height:1.1}
 .trip-country{
-  font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-2);
-  opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-2);
+  opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .trip-dot{display:none}
 .trip-cities{
