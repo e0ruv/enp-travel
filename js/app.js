@@ -694,9 +694,12 @@
     const ring = $('#donutRing');
     if (ring) {
       ring.style.setProperty('--p', String(pct));
-      ring.style.setProperty('--acc', pct > 0 ? 'var(--paid)' : 'var(--stroke-2)');
+      ring.style.setProperty('--acc', pct > 0 ? 'var(--emerald)' : 'var(--stroke)');
     }
-    $('#heroBarFill').style.width = pct + '%';
+    const fill = $('#heroBarFill');
+    if (fill) fill.style.width = Math.max(pct, 1.5) + '%';
+    const plane = $('#heroPlane');
+    if (plane) plane.style.left = clamp(pct, 2, 99) + '%';
     $('#legendVisited').textContent = v + '곳';
     $('#legendWish').textContent = w + '곳';
     $('#legendRate').textContent = pct + '%';
@@ -799,26 +802,52 @@
     return arr;
   }
 
+  function yearBadge(it) {
+    const yr = yearInfo(it);
+    return '<span class="badge year ' + yr.cls + '">' + esc(yr.label) + '</span>';
+  }
+  function stampHtml(it) {
+    const y = it.visitedDate ? it.visitedDate.slice(0, 4) : (it.year ? String(it.year) : '—');
+    return '<span class="stamp" title="여권 도장 · ' + esc(y) + '">STAMPED<em>' + esc(y) + '</em></span>';
+  }
+  function dataYear(it) {
+    if (it.status !== 'visited') return '';
+    if (it.visitedDate) return it.visitedDate.slice(0, 4);
+    return it.year ? String(it.year) : '';
+  }
+  function firstPhoto(it) {
+    for (let i = 0; i < photos.length; i++) if (photos[i].itemId === it.id) return photos[i];
+    return null;
+  }
+
   function tripHtml(it) {
     const yr = yearInfo(it);
     const meta = metaLine(it);
     const ph = photoCount(it.id);
+    const first = ph ? firstPhoto(it) : null;
+    const thumbUrl = first ? photoUrl(first, 'thumb') : '';
     const aria = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ' · ' + (it.status === 'visited' ? '다녀옴' : '가고 싶음') + ' 상세 보기';
-    return '<article class="trip ' + it.status + '" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(aria) + '">'
-      + flagHtml(it.iso2, '')
-      + '<div class="trip-body">'
-      +   '<div class="trip-title">'
-      +     (it.countryName ? '<span class="trip-country">' + esc(it.countryName) + '</span><span class="trip-dot">·</span>' : '')
-      +     '<span class="trip-cities">' + esc(citiesDisplay(it.name)) + '</span>'
+    return '<article class="trip ' + it.status + '" data-id="' + esc(it.id) + '" data-status="' + it.status + '" data-year="' + esc(dataYear(it)) + '" tabindex="0" role="button" aria-label="' + esc(aria) + '">'
+      + '<span class="trip-rule" style="--rg:var(--' + it.region + ')" aria-hidden="true"></span>'
+      + (thumbUrl ? '<span class="trip-wash" style="background-image:url(' + thumbUrl + ')" aria-hidden="true"></span>' : '')
+      + '<div class="trip-main">'
+      +   flagHtml(it.iso2, '')
+      +   '<div class="trip-body">'
+      +     '<div class="trip-title">'
+      +       (it.countryName ? '<span class="trip-country">' + esc(it.countryName) + '</span>' : '')
+      +     '</div>'
+      +     '<div class="trip-cities">' + esc(citiesDisplay(it.name)) + '</div>'
+      +     '<div class="trip-tags">'
+      +       (it.status === 'visited'
+                ? stampHtml(it)
+                : '<span class="badge status wishlist">가고 싶음</span>' + yearBadge(it))
+      +       '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
+      +       (ph ? '<span class="badge photo" data-photo-badge>📷 ' + ph + '</span>' : '')
+      +       (it.priority >= 4 ? '<span class="trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
+      +     '</div>'
+      +     (meta ? '<div class="trip-meta">' + esc(meta) + '</div>' : '')
       +   '</div>'
-      +   '<div class="trip-tags">'
-      +     '<span class="badge status ' + it.status + '">' + (it.status === 'visited' ? '다녀옴 ✓' : '가고 싶음') + '</span>'
-      +     '<span class="badge year ' + yr.cls + '">' + esc(yr.label) + '</span>'
-      +     '<span class="badge rg" style="--rg:var(--' + it.region + ')">' + esc(REGIONS[it.region].label) + '</span>'
-      +     (ph ? '<span class="badge photo" data-photo-badge>📷 ' + ph + '</span>' : '')
-      +     (it.priority >= 4 ? '<span class="trip-stars" title="우선순위 ' + it.priority + '">' + '★'.repeat(it.priority) + '</span>' : '')
-      +   '</div>'
-      +   (meta ? '<div class="trip-meta">' + esc(meta) + '</div>' : '')
+      +   (thumbUrl ? '<span class="trip-thumb" style="background-image:url(' + thumbUrl + ')" aria-hidden="true"></span>' : '')
       + '</div>'
       + '<div class="trip-actions">'
       +   '<button class="act-toggle" data-act="toggle" type="button" title="' + (it.status === 'visited' ? '가고 싶은 곳으로' : '다녀옴으로') + '" aria-label="' + (it.status === 'visited' ? '가고 싶은 곳으로 되돌리기' : '다녀온 곳으로 바꾸기') + '"><svg><use href="#i-check"/></svg></button>'
@@ -1156,9 +1185,20 @@
     const it = state.items.find(x => x.id === detailId);
     if (!it) return;
     $('#detailFlag').outerHTML = flagHtml(it.iso2, 'xl', 'detailFlag');
-    $('#detailTitle').textContent = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name);
-    renderDetailBadges();
+    $('#detailKicker').textContent = (it.countryName || 'TRAVEL LOG') + ' · ' + REGIONS[it.region].label;
+    $('#detailTitle').textContent = citiesDisplay(it.name);
     const yr = yearInfo(it);
+    const stamp = $('#detailStamp');
+    if (it.status === 'visited') {
+      const y = it.visitedDate ? it.visitedDate.slice(0, 4) : (it.year ? String(it.year) : '—');
+      stamp.hidden = false;
+      $('#detailStampYear').textContent = y;
+      $('#detailStampHint').textContent = 'PASSPORT STAMP · ' + (it.visitedDate ? fmtDateDot(it.visitedDate) : (it.year || ''));
+    } else {
+      stamp.hidden = true;
+      $('#detailStampHint').textContent = 'WISHLIST · ' + (yr.label === '미정' ? 'TBD' : yr.label);
+    }
+    renderDetailBadges();
     const info = [];
     info.push('<div class="di"><span>우선순위</span><b class="gold">' + '★'.repeat(it.priority) + '☆'.repeat(5 - it.priority) + '</b></div>');
     if (it.status === 'visited') {

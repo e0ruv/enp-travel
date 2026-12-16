@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07090c">
-<meta name="description" content="가고 싶은 곳과 다녀온 곳을 모으고 여행 사진을 담아 두는 enp travel 버킷리스트. 국기·도시·연도·사진 갤러리·GitHub 암호화 동기화.">
+<meta name="theme-color" content="#07101a">
+<meta name="description" content="가고 싶은 곳과 다녀온 곳을 국기·도시·연도와 함께 모으고, 여행 사진을 담아 두는 enp travel 버킷리스트.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="enp travel">
 <title>enp travel — 여행 버킷리스트</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta property="og:title" content="enp travel — 여행 버킷리스트">
 <meta property="og:description" content="다녀온 곳과 가고 싶은 곳, 그리고 그곳에서 찍은 사진까지 한곳에.">
-<meta property="og:image" content="icons/icon-512.png?v=1">
+<meta property="og:image" content="icons/icon-512.png?v=2">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -37,23 +37,24 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V8M8 12l4-4 4 4M5 4h14"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 12 20a8 8 0 0 0 6.4-3.2M20 4.5v6h-6"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5S9.6 5.9 12 3.5z"/></symbol>
-    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3L3 10.5l6.2 2.3L11.5 19 14 13l7-10zM9.2 12.8L21 3"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21.5 3.2L2.8 9.9a.5.5 0 0 0 .02.95l6.2 2.2 2.2 6.2a.5.5 0 0 0 .95.02L19 20.2a.7.7 0 0 0 .72-.9L21.5 3.2z" fill="currentColor" stroke="none"/><path d="M21.5 3.2L9.02 13.05" stroke="var(--paper-solid)" stroke-width="1"/></symbol>
   </defs>
 </svg>
 
+<div class="bg-map" aria-hidden="true"></div>
 <div class="bg-glow" aria-hidden="true"></div>
-<div class="bg-grid" aria-hidden="true"></div>
+<svg class="bg-routes" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-40 470 C 220 350 360 210 620 250 S 1010 330 1250 180" />
+  <path d="M-30 210 C 260 300 470 120 720 190 S 1040 130 1240 260" />
+  <path d="M180 760 C 300 560 470 560 620 470 S 900 380 1180 470" />
+</svg>
 
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark"><img src="icons/brand-120.png?v=1" width="40" height="40" alt="" decoding="async"></div>
-      <div class="brand-text">
-        <h1>enp travel</h1>
-        <span>여행 버킷리스트</span>
-      </div>
+      <h1>enp travel</h1>
+      <span class="brand-sub">TRAVEL LOG · 여행 버킷리스트</span>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" aria-label="라이트 모드로 바꾸기" title="다크/라이트 모드">
@@ -68,65 +69,88 @@
 
   <main class="layout">
     <div class="col col-a">
-      <!-- ===== 대시보드 ===== -->
-      <section class="card hero" aria-label="여행 버킷리스트 요약">
-        <div class="hero-top">
-          <div class="hero-main">
-            <p class="eyebrow">TRAVEL BUCKET LIST · <span id="heroToday">2026.12.16</span></p>
-            <div class="amount">
-              <span id="heroVisited">0</span><span class="unit">/ <span id="heroTotal">0</span>곳 다녀옴</span>
-            </div>
-            <p class="hero-sub" id="heroSub">아직 여행지를 채워 보세요</p>
+      <!-- ===== 보딩패스 ===== -->
+      <section class="card pass" aria-label="여행 요약">
+        <div class="pass-main">
+          <div class="pass-head">
+            <span class="pass-brand">ENP PASSPORT</span>
+            <span class="pass-date" id="heroToday">2026.12.16</span>
           </div>
-          <div class="donut-wrap" id="donutWrap" aria-hidden="true">
+          <p class="pass-kicker">TRAVEL LOG · BOARDING PASS</p>
+
+          <div class="pass-visit">
+            <span class="pass-label">VISITED</span>
+            <b id="heroVisited">0</b>
+            <span class="pass-of">/ <span id="heroTotal">0</span></span>
+          </div>
+          <p class="hero-sub" id="heroSub">아직 여행지를 채워 보세요</p>
+
+          <div class="flight">
+            <div class="flight-track" aria-hidden="true">
+              <span class="flight-base"></span>
+              <span class="flight-fill" id="heroBarFill"></span>
+              <span class="plane" id="heroPlane" aria-hidden="true"><svg><use href="#i-plane"/></svg></span>
+            </div>
+            <div class="flight-ends">
+              <span>DEP · SEOUL</span>
+              <b id="legendRate">0%</b>
+              <span>ARR · WORLD</span>
+            </div>
+          </div>
+
+          <div class="hero-bar-legend">
+            <span><i class="dot visited"></i>다녀옴 <b id="legendVisited">0곳</b></span>
+            <span><i class="dot wish"></i>가고 싶음 <b id="legendWish">0곳</b></span>
+          </div>
+
+          <div class="fields">
+            <div class="field-cell">
+              <span>총 기록</span>
+              <b id="statTotal">0곳</b>
+              <em>다녀온 곳 + 가고 싶은 곳</em>
+            </div>
+            <div class="field-cell">
+              <span>방문 국가</span>
+              <b id="statCountries">0개국</b>
+              <em id="statCountriesSub">아직 없음</em>
+            </div>
+            <div class="field-cell">
+              <span>방문 도시</span>
+              <b id="statCities">0곳</b>
+              <em id="statCitiesSub">아직 없음</em>
+            </div>
+            <div class="field-cell">
+              <span>가고 싶은 곳</span>
+              <b id="statWish">0곳</b>
+              <em id="statWishSub">아직 없음</em>
+            </div>
+          </div>
+
+          <button class="next-row" id="nextRow" type="button" hidden>
+            <span class="next-label">NEXT GATE</span>
+            <span class="next-main" id="nextMain"></span>
+            <span class="next-go">보기 →</span>
+          </button>
+        </div>
+
+        <aside class="pass-stub">
+          <span class="stub-text">ENP · TRAVEL LOG</span>
+          <div class="stamp-ring">
             <div class="donut-ring" id="donutRing"></div>
             <span class="donut-txt" id="donutTxt">0%</span>
+            <em>완주율</em>
           </div>
-        </div>
-
-        <div class="hero-bar">
-          <div class="hero-bar-fill" id="heroBarFill"></div>
-        </div>
-        <div class="hero-bar-legend">
-          <span><i class="dot visited"></i>다녀옴 <b id="legendVisited">0곳</b></span>
-          <span><i class="dot wish"></i>가고 싶음 <b id="legendWish">0곳</b></span>
-          <span><i class="dot rate"></i>진행률 <b id="legendRate">0%</b></span>
-        </div>
-
-        <div class="hero-stats">
-          <div class="stat">
-            <span>전체 버킷리스트</span>
-            <b id="statTotal">0곳</b>
-            <em>다녀온 곳 + 가고 싶은 곳</em>
-          </div>
-          <div class="stat">
-            <span>방문한 국가</span>
-            <b id="statCountries">0개국</b>
-            <em id="statCountriesSub">아직 없음</em>
-          </div>
-          <div class="stat">
-            <span>방문한 도시</span>
-            <b id="statCities">0곳</b>
-            <em id="statCitiesSub">아직 없음</em>
-          </div>
-          <div class="stat">
-            <span>가고 싶은 곳</span>
-            <b id="statWish" class="wish-txt">0곳</b>
-            <em id="statWishSub">아직 없음</em>
-          </div>
-        </div>
-
-        <button class="next-row" id="nextRow" type="button" hidden>
-          <span class="next-label">다음 목표</span>
-          <span class="next-main" id="nextMain"></span>
-          <span class="next-go">보기 →</span>
-        </button>
+          <span class="stub-code">SEOUL · 0616</span>
+        </aside>
       </section>
 
       <!-- ===== 목록 ===== -->
       <section class="card trips" id="tripsCard" aria-label="여행지 목록">
         <div class="card-head">
-          <h2>여행지 목록</h2>
+          <div class="head-title">
+            <h2>여행지 목록</h2>
+            <span class="head-sub">PASSPORT STAMPS &amp; WISHLIST</span>
+          </div>
           <span class="pill soft" id="itemCount">0곳</span>
         </div>
 
@@ -167,7 +191,7 @@
           <div class="presets" id="presets"></div>
         </div>
 
-        <p class="note">여행지 정보는 localStorage + IndexedDB에 저장돼요 · 사진은 이 기기 IndexedDB에만 · 설정에서 GitHub 암호화 동기화</p>
+        <p class="note">여행지 정보는 이 기기에 저장돼요 (localStorage + IndexedDB) · 사진은 이 기기 IndexedDB에만 · 설정에서 GitHub 암호화 동기화</p>
       </section>
     </div>
   </main>
@@ -179,7 +203,7 @@
   <svg><use href="#i-plus"/></svg><span>여행지 추가</span>
 </button>
 
-<!-- ===== 여행지 추가/수정 시트 ===== -->
+<!-- ===== 추가/수정 시트 ===== -->
 <div class="sheet-backdrop" id="itemSheet" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itemSheetTitle">
     <div class="sheet-grab" aria-hidden="true"></div>
@@ -236,7 +260,7 @@
             <span class="post">년</span>
           </div>
         </div>
-        <p class="hint">날짜를 고르면 연도가 자동으로 맞춰져요 · 연도만 넣으면 목록에 <b>2024</b>처럼 보여요.</p>
+        <p class="hint">날짜를 고르면 연도가 자동으로 맞춰져요 · 연도만 넣으면 목록에 <b>2024</b>처럼 찍혀요.</p>
       </div>
     </div>
 
@@ -287,17 +311,25 @@
   </div>
 </div>
 
-<!-- ===== 여행지 상세 · 사진 갤러리 모달 ===== -->
+<!-- ===== 여행지 상세 · 사진 갤러리 ===== -->
 <div class="sheet-backdrop detail-backdrop" id="detailModal" aria-hidden="true">
   <div class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div class="sheet-grab" aria-hidden="true"></div>
     <div class="detail-head">
       <span class="flag xl" id="detailFlag"></span>
       <div class="detail-title-wrap">
+        <p class="detail-kicker" id="detailKicker">TRAVEL LOG</p>
         <h2 id="detailTitle">여행지</h2>
         <div class="detail-badges" id="detailBadges"></div>
       </div>
       <button class="icon-btn sm" data-close="detailModal" aria-label="닫기" type="button"><svg><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="detail-stamp-row">
+      <span class="detail-stamp-hint" id="detailStampHint">PASSPORT STAMP</span>
+      <div class="detail-stamp" id="detailStamp" hidden aria-hidden="true">
+        <span>STAMPED</span><b id="detailStampYear">2024</b><em>ENP TRAVEL</em>
+      </div>
     </div>
 
     <div class="detail-info" id="detailInfo"></div>
@@ -357,8 +389,8 @@
     <div class="set-sec">
       <div class="set-head"><b>화면 테마</b><span class="set-sub">언제든지 바꿀 수 있어요</span></div>
       <div class="seg seg-2" id="themeSeg" role="group" aria-label="테마">
-        <button class="seg-btn" data-theme-opt="dark" type="button">다크</button>
-        <button class="seg-btn" data-theme-opt="light" type="button">라이트</button>
+        <button class="seg-btn" data-theme-opt="dark" type="button">미드나잇</button>
+        <button class="seg-btn" data-theme-opt="light" type="button">여권 종이</button>
       </div>
     </div>
 
@@ -421,6 +453,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=1"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

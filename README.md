@@ -2,7 +2,19 @@
 
 enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳을 **실제 국기 이미지 · 나라 · 도시 · 연도**와 함께 모으고, 여행지 카드를 누르면 **여행 사진 갤러리**가 열린다.
 
-라이브: https://e0ruv.github.io/enp-travel/ (저장소 생성 후 GitHub Pages로 배포)
+라이브: https://e0ruv.github.io/enp-travel/
+
+## 여행 감성 디자인 (Travel Editorial)
+
+금융 대시보드가 아니라 **여권과 보딩패스**처럼 보이도록 잡았다.
+
+- **색**: 다크 = 깊은 미드나잇 오션 네이비 + 선셋 앰버/골드 + 에메랄드 · 라이트(여권 종이) = 따뜻한 오프화이트 + 잉크 네이비 + 테라코타/스탬프 레드
+- **배경**: Natural Earth 110m 육지 폴리곤을 2.6° 격자로 샘플링해 만든 **점선 세계지도**(`icons/world-dots.svg`, 2,290개 점 · 31KB)를 CSS 마스크로 깔고, 그 위에 은은한 **항로 곡선**(인라인 SVG 점선 3줄)과 대기광을 얹었다.
+- **타이포**: 본문은 애플 시스템 폰트, 도시명·큰 숫자는 **EB Garamond**(자체 호스팅 `fonts/`, OFL)로 여행지 에디토리얼 느낌. 마이크로 라벨은 대문자 + 자간.
+- **상단 요약 = 보딩패스**: 좌우 절취 노치와 점선 퍼포레이션, `ENP PASSPORT · TRAVEL LOG`, `VISITED 4 / 23`, 항로 위를 **비행기 아이콘이 진행률 위치까지 날아가는 트랙**, 오른쪽 스텁에는 여권 도장 모양의 완주율 링.
+- **목록 = 여권 스탬프 & 엽서**: 다녀온 곳은 살짝 기울어진 `STAMPED · 2016` 사각 스탬프, 가고 싶은 곳은 점선 `가고 싶음` + `미정` 배지. 사진이 있으면 카드 오른쪽에 폴라로이드 썸네일과 은은한 사진 워시가 비치고, 권역 색 액센트가 카드 왼쪽 레일에 흐른다.
+- **상세 = 여권 페이지**: 국기·도시 타이포·배지, `PASSPORT STAMP · 2024.04` 점선 위에 크게 찍힌 원형 스탬프.
+- 헤더는 로고 아이콘 없이 `enp travel` 타이포만 남겼다.
 
 ## 기능
 
@@ -34,7 +46,7 @@ enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳�
   - JSON 내보내기/불러오기(여행지 정보만, 사진 제외)
   - GitHub 암호화 동기화: 저장소 `e0ruv/enp-travel` · 파일 `data/travel.enc.json` · PIN `6160` · PBKDF2-SHA256(150,000) + AES-GCM. 토큰·PIN은 브라우저에만 저장되고, 삭제 표시(`del`)까지 병합한다. **사진은 용량이 커서 동기화·JSON에 포함하지 않고 이 기기에만 보관**
 - **디자인**: 애플 리퀴드 글래스, 다크(기본)/라이트 모드 토글(상단 버튼·설정), Apple 시스템 폰트 스택, 390px 모바일 ~ 1440px 데스크톱(2단 레이아웃)
-- **PWA**: `manifest.webmanifest`, 아이콘(192/512/maskable/apple-touch/favicon), 서비스 워커 오프라인 캐시
+- **PWA**: `manifest.webmanifest`, 아이콘(192/512/maskable/apple-touch/favicon), 서비스 워커 오프라인 캐시(웹폰트·지도 SVG 포함)
 
 ## 기본 데이터
 
@@ -49,11 +61,12 @@ enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳�
 
 ```
 index.html            화면 구조 (대시보드·목록·추가/수정 시트·상세/갤러리·라이트박스·설정)
-css/style.css         리퀴드 글래스 다크/라이트 테마
+css/style.css         여행 에디토리얼 다크/라이트 테마 (보딩패스·스탬프·세계지도 레이어)
 js/app.js             상태·IndexedDB·사진 압축·라이트박스·테마·GitHub 암호화 동기화
 sw.js                 서비스 워커
 manifest.webmanifest  PWA 매니페스트
-icons/                icon.svg + PNG 아이콘 일체
+icons/                icon.svg + PNG 아이콘 일체 + world-dots.svg (점선 세계지도)
+fonts/                EB Garamond latin woff2 2종 + OFL 라이선스
 data/.gitkeep         data/travel.enc.json 이 올라갈 자리
 work/                 (gitignore) 아이콘 생성 스크립트·Playwright 검증·스크린샷
 ```
@@ -67,7 +80,7 @@ work/                 (gitignore) 아이콘 생성 스크립트·Playwright 검�
 
 ## 검증
 
-Playwright(Chromium) 로컬 서버 검증: `work/verify.py` 102/102 통과, `work/verify_sync.py` 18/18 통과, 콘솔/페이지 에러 0건.
+Playwright(Chromium) 로컬 서버 검증: `work/verify.py` 102/102 통과, `work/verify_sync.py` 18/18 통과, 콘솔/페이지 에러 0건. (리디자인 후 재검증)
 
 - 초기 23곳·영어 표기·연도 배지·`미정` 19곳, 국기 이미지 23/23 로드(flagcdn, jp·tw·tr·cn·hk·us·es·gb·ru·fr·it·ca·id·sg 매칭)
 - 상태 필터(23/19/4), 권역 필터(유럽 7·일본 4 등), 검색(영문·한글 별칭), 정렬(다녀온 날짜순 → Istanbul→Tokyo→Taipei→Sapporo)

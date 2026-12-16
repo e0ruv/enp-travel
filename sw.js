@@ -1,14 +1,16 @@
 /* enp travel · service worker */
-const CACHE = 'enp-travel-v1';
+const CACHE = 'enp-travel-v2';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=1',
-  './js/app.js?v=1',
-  './manifest.webmanifest?v=1',
-  './icons/icon-192.png?v=1',
-  './icons/icon-512.png?v=1',
-  './icons/brand-120.png?v=1'
+  './css/style.css?v=2',
+  './js/app.js?v=2',
+  './manifest.webmanifest?v=2',
+  './icons/world-dots.svg',
+  './fonts/EBGaramond-latin.woff2',
+  './fonts/EBGaramond-italic-latin.woff2',
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2'
 ];
 
 self.addEventListener('install', event => {
