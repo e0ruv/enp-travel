@@ -2,7 +2,7 @@
 
 enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳을 **실제 국기 이미지 · 나라 · 도시 · 연도**와 함께 모으고, 여행지 카드를 누르면 **여행 사진 갤러리**가 열린다.
 
-라이브: https://e0ruv.github.io/enp-travel/
+라이브: https://e0ruv.github.io/enp-travel/ (GitHub Pages, `main` / root — 2026-12-16 활성화·HTTP 200 확인)
 
 ## 여행 감성 디자인 (Travel Editorial)
 
