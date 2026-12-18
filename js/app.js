@@ -340,10 +340,12 @@
     return n;
   }
 
-  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 19곳 (날짜 미정) — 모두 영어 표기
+  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 18곳 (날짜 미정) — 모두 영어 표기
      slot = '추가순' 정렬용 타임스탬프(초) · 기존 시드의 값을 유지해 새 시드만 사이에 끼운다
-     rev  = 이 시드가 추가된 시드 개정 번호 · 새 시드를 넣을 때마다 올린다 */
-  const SEED_REV = 3;
+     rev  = 이 시드가 추가된 시드 개정 번호 · 새 시드를 넣을 때마다 올린다
+     budgetManwon = 예상 경비(만 원) · stayLabel = 일정(예: 4박5일) · bestMonth = 추천 시기(중순)
+     예상 경비 탭은 이 세 필드를 도시 항목(state.items)에 붙여 두고 wishlist(가고 싶음) 항목만 합산한다. */
+  const SEED_REV = 4;
   const SEED_T = Date.parse('2026-12-16T08:50:00Z');
   const SEEDS = [
     { id: 'seed-sapporo',   name: 'Sapporo',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2016, priority: 3, slot: 23,   rev: 1 },
@@ -351,26 +353,34 @@
     { id: 'seed-taipei',    name: 'Taipei',      countryName: 'Taiwan',         iso2: 'tw', region: 'asia',   status: 'visited',  year: 2018, priority: 3, slot: 22,   rev: 1 },
     { id: 'seed-tokyo',     name: 'Tokyo',       countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2024, priority: 3, slot: 21,   rev: 1 },
     { id: 'seed-istanbul',  name: 'Istanbul',    countryName: 'Turkey',         iso2: 'tr', region: 'asia',   status: 'visited',  year: 2025, priority: 3, slot: 20,   rev: 1 },
-    { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'wishlist', priority: 3, slot: 19,   rev: 1 },
-    { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'wishlist', priority: 3, slot: 18,   rev: 1 },
-    { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 17,   rev: 1 },
-    { id: 'seed-chongqing', name: 'Chongqing',   countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 16,   rev: 1 },
-    { id: 'seed-hongkong',  name: 'Hong Kong',   countryName: 'Hong Kong',      iso2: 'hk', region: 'asia',   status: 'wishlist', priority: 3, slot: 15,   rev: 1 },
-    { id: 'seed-newyork',   name: 'New York',    countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 14,   rev: 1 },
-    { id: 'seed-la',        name: 'Los Angeles', countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 13,   rev: 1 },
-    { id: 'seed-lasvegas',  name: 'Las Vegas',   countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 12,   rev: 1 },
-    { id: 'seed-barcelona', name: 'Barcelona',   countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3, slot: 11,   rev: 1 },
-    { id: 'seed-madrid',    name: 'Madrid',      countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3, slot: 10,   rev: 1 },
-    { id: 'seed-london',    name: 'London',      countryName: 'United Kingdom', iso2: 'gb', region: 'europe', status: 'wishlist', priority: 3, slot: 9,    rev: 1 },
-    { id: 'seed-moscow',    name: 'Moscow',      countryName: 'Russia',         iso2: 'ru', region: 'europe', status: 'wishlist', priority: 3, slot: 8,    rev: 1 },
-    { id: 'seed-paris',     name: 'Paris',       countryName: 'France',         iso2: 'fr', region: 'europe', status: 'wishlist', priority: 3, slot: 7,    rev: 1 },
-    { id: 'seed-rome',      name: 'Rome',        countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 6,    rev: 1 },
-    { id: 'seed-milan',     name: 'Milan',       countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 5,    rev: 1 },
-    { id: 'seed-toronto',   name: 'Toronto',     countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 4,    rev: 1 },
-    { id: 'seed-vancouver', name: 'Vancouver',   countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 3,    rev: 1 },
-    { id: 'seed-bali',      name: 'Bali',        countryName: 'Indonesia',      iso2: 'id', region: 'asia',   status: 'wishlist', priority: 3, slot: 2,    rev: 1 },
-    { id: 'seed-singapore', name: 'Singapore',   countryName: 'Singapore',      iso2: 'sg', region: 'asia',   status: 'wishlist', priority: 3, slot: 1,    rev: 1 }
+    { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 19,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '5월 중순' },
+    { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 18,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '1월 중순' },
+    { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 17,   rev: 1, budgetManwon: 150, stayLabel: '4박5일', bestMonth: '3월 중순' },
+    { id: 'seed-chongqing', name: 'Chongqing',   countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 16,   rev: 1, budgetManwon: 120, stayLabel: '4박5일', bestMonth: '3월 중순' },
+    { id: 'seed-hongkong',  name: 'Hong Kong',   countryName: 'Hong Kong',      iso2: 'hk', region: 'asia',   status: 'wishlist', priority: 3, slot: 15,   rev: 1, budgetManwon: 140, stayLabel: '4박5일', bestMonth: '5월 중순' },
+    { id: 'seed-newyork',   name: 'New York',    countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 14,   rev: 1, budgetManwon: 310, stayLabel: '4박6일', bestMonth: '1월 중순' },
+    { id: 'seed-la',        name: 'Los Angeles', countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 13,   rev: 1, budgetManwon: 250, stayLabel: '4박6일', bestMonth: '3월 중순' },
+    { id: 'seed-lasvegas',  name: 'Las Vegas',   countryName: 'United States',  iso2: 'us', region: 'other',  status: 'wishlist', priority: 3, slot: 12,   rev: 1, budgetManwon: 320, stayLabel: '4박6일', bestMonth: '5월 중순' },
+    { id: 'seed-barcelona', name: 'Barcelona',   countryName: 'Spain',          iso2: 'es', region: 'europe', status: 'wishlist', priority: 3, slot: 11,   rev: 1, budgetManwon: 260, stayLabel: '4박6일', bestMonth: '1월 중순' },
+    { id: 'seed-london',    name: 'London',      countryName: 'United Kingdom', iso2: 'gb', region: 'europe', status: 'wishlist', priority: 3, slot: 9,    rev: 1, budgetManwon: 300, stayLabel: '4박6일', bestMonth: '1월 중순' },
+    { id: 'seed-moscow',    name: 'Moscow',      countryName: 'Russia',         iso2: 'ru', region: 'europe', status: 'wishlist', priority: 3, slot: 8,    rev: 1, budgetManwon: 160, stayLabel: '4박5일', bestMonth: '1월 중순' },
+    { id: 'seed-paris',     name: 'Paris',       countryName: 'France',         iso2: 'fr', region: 'europe', status: 'wishlist', priority: 3, slot: 7,    rev: 1, budgetManwon: 300, stayLabel: '3박5일', bestMonth: '1월 중순' },
+    { id: 'seed-rome',      name: 'Rome',        countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 6,    rev: 1, budgetManwon: 260, stayLabel: '4박6일', bestMonth: '1월 중순' },
+    { id: 'seed-milan',     name: 'Milan',       countryName: 'Italy',          iso2: 'it', region: 'europe', status: 'wishlist', priority: 3, slot: 5,    rev: 1, budgetManwon: 250, stayLabel: '4박6일', bestMonth: '10월 중순' },
+    { id: 'seed-toronto',   name: 'Toronto',     countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 4,    rev: 1, budgetManwon: 330, stayLabel: '4박6일', bestMonth: '5월 중순' },
+    { id: 'seed-vancouver', name: 'Vancouver',   countryName: 'Canada',         iso2: 'ca', region: 'other',  status: 'wishlist', priority: 3, slot: 3,    rev: 1, budgetManwon: 270, stayLabel: '4박6일', bestMonth: '3월 중순' },
+    { id: 'seed-bali',      name: 'Bali',        countryName: 'Indonesia',      iso2: 'id', region: 'asia',   status: 'wishlist', priority: 3, slot: 2,    rev: 1, budgetManwon: 150, stayLabel: '3박4일', bestMonth: '2월 중순' },
+    { id: 'seed-singapore', name: 'Singapore',   countryName: 'Singapore',      iso2: 'sg', region: 'asia',   status: 'wishlist', priority: 3, slot: 1,    rev: 1, budgetManwon: 180, stayLabel: '4박5일', bestMonth: '5월 중순' }
   ];
+
+  /* 예상 경비 데이터가 붙은 시드(도시 id → 금액·일정·추천 시기). 기존 저장본에 이 필드가 비어 있을 때만 채운다. */
+  const SEED_COSTS = {};
+  SEEDS.forEach(s => {
+    if (s.budgetManwon > 0) SEED_COSTS[s.id] = { budgetManwon: s.budgetManwon, stayLabel: s.stayLabel || '', bestMonth: s.bestMonth || '' };
+  });
+
+  /* 기본 목록에서 뺀 시드: 기존 저장본·동기화에 남아 있으면 삭제 표시(del)로 정리해 다시 살아나지 않게 한다. */
+  const REMOVED_SEEDS = { 'seed-madrid': Date.parse('2026-12-18T12:00:00Z') };
 
   function seedItem(s) {
     return normalizeItem(Object.assign({}, s, { created: SEED_T + s.slot * 1000, updated: SEED_T + s.slot * 1000 }));
@@ -381,7 +391,7 @@
       v: 1,
       seedRev: SEED_REV,
       items: SEEDS.map(seedItem).filter(Boolean),
-      del: {},
+      del: Object.assign({}, REMOVED_SEEDS),
       savedAt: 0
     };
   }
@@ -410,6 +420,16 @@
     let targetYear = null;
     let targetWhen = '';
     let budget = '';
+    /* 예상 경비 탭 데이터(만 원·일정·추천 시기) — 상태와 무관하게 보존하고, 시드 항목에서 비어 있을 때만 기본값을 채운다 */
+    let budgetManwon = Math.max(0, Math.round(Number(raw.budgetManwon) || 0));
+    let stayLabel = String(raw.stayLabel || '').trim().slice(0, 12);
+    let bestMonth = String(raw.bestMonth || '').trim().slice(0, 12);
+    const seedCost = SEED_COSTS[raw.id];
+    if (seedCost) {
+      if (!budgetManwon) budgetManwon = seedCost.budgetManwon;
+      if (!stayLabel) stayLabel = seedCost.stayLabel;
+      if (!bestMonth) bestMonth = seedCost.bestMonth;
+    }
     if (status === 'visited') {
       if (visitedDate) year = parseInt(visitedDate.slice(0, 4), 10);
       targetYear = null; targetWhen = '';
@@ -431,6 +451,9 @@
       targetYear,
       targetWhen,
       budget,
+      budgetManwon,
+      stayLabel,
+      bestMonth,
       priority: clamp(parseInt(raw.priority, 10) || 3, 1, 5),
       memo: String(raw.memo || '').slice(0, 80),
       created: Number(raw.created) || Date.now(),
@@ -446,6 +469,15 @@
     if (raw.del && typeof raw.del === 'object') {
       Object.keys(raw.del).slice(0, 4000).forEach(k => { const v = Number(raw.del[k]); if (isFinite(v)) s.del[k] = v; });
     }
+    /* 기본 목록에서 뺀 시드(Madrid 등)는 저장본·동기화에 남아 있으면 지우고 삭제 표시를 남긴다 */
+    s.items = s.items.filter(it => {
+      if (REMOVED_SEEDS[it.id]) {
+        s.del[it.id] = Math.max(s.del[it.id] || 0, Number(it.updated) || 0, REMOVED_SEEDS[it.id]);
+        return false;
+      }
+      return true;
+    });
+    Object.keys(REMOVED_SEEDS).forEach(id => { s.del[id] = Math.max(s.del[id] || 0, REMOVED_SEEDS[id]); });
     s.items = s.items.filter(it => !(s.del[it.id] && s.del[it.id] >= it.updated));
     /* 기존 사용자: 저장된 기록·사진은 그대로 두고, 그 뒤에 추가된 기본 시드만 합쳐 넣는다.
        한 번 합친 뒤에는 seedRev가 올라가므로 지운 시드가 다시 살아나지 않는다. */
@@ -787,6 +819,7 @@
     return [
       it.name, citiesDisplay(it.name), it.countryName, it.iso2, known ? known.alias : '',
       REGIONS[it.region].label, it.memo, it.targetWhen, it.budget,
+      it.stayLabel, it.bestMonth, it.budgetManwon ? String(it.budgetManwon) : '',
       it.visitedDate, it.year || '', it.targetYear || '', yr.label,
       it.status === 'visited' ? '다녀옴 다녀온 visited' : '가고 싶음 위시 wishlist'
     ].join(' ').toLowerCase();
@@ -860,6 +893,59 @@
     box.innerHTML = PRESETS.map((p, i) =>
       '<button class="p-chip" data-preset="' + i + '" type="button">' + flagHtml(p.iso2, 'sm') + '<span>' + esc(p.name) + '</span></button>'
     ).join('');
+  }
+
+  /* ================= render: 예상 경비 탭 ================= */
+  let budgetOpen = false;
+  function itemManwon(it) { return Math.max(0, Math.round(Number(it && it.budgetManwon) || 0)); }
+  function fmtManwon(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만 원'; }
+  /* 예상 경비가 입력된 도시 항목 — 기본 목록과 같은 '추가순'(created 내림차순)으로 보여 준다 */
+  function budgetRows() {
+    return state.items.filter(it => itemManwon(it) > 0).sort((a, b) => (b.created - a.created));
+  }
+  /* 남은 총액 = status === 'wishlist'(가고 싶음) 항목의 금액만 합산 · 다녀옴은 차감 */
+  function budgetStats(rows) {
+    const list = rows || budgetRows();
+    let total = 0, remaining = 0, spent = 0;
+    list.forEach(it => {
+      const amt = itemManwon(it);
+      total += amt;
+      if (it.status === 'wishlist') remaining += amt; else spent += amt;
+    });
+    return { total, remaining, spent, count: list.length };
+  }
+  function budgetRowHtml(it) {
+    const visited = it.status === 'visited';
+    const sub = [it.stayLabel, it.bestMonth].filter(Boolean).join(' · ');
+    return '<li class="bg-row' + (visited ? ' is-done' : '') + '" data-budget-id="' + esc(it.id) + '" data-status="' + it.status + '">'
+      + flagHtml(it.iso2, 'sm')
+      + '<span class="bg-city-wrap">'
+      +   '<b class="bg-city">' + esc(citiesDisplay(it.name)) + '</b>'
+      +   '<em class="bg-sub">' + esc(sub) + (visited ? '<span class="bg-done">다녀옴 ✓</span>' : '') + '</em>'
+      + '</span>'
+      + '<span class="bg-amt">' + esc(fmtManwon(itemManwon(it))) + '</span>'
+      + '</li>';
+  }
+  function renderBudget() {
+    const card = $('#budgetCard');
+    if (!card) return;
+    const rows = budgetRows();
+    const st = budgetStats(rows);
+    $('#budgetRemain').textContent = fmtManwon(st.remaining);
+    $('#budgetTotal').textContent = fmtManwon(st.total);
+    $('#budgetSpent').textContent = st.spent > 0 ? '−' + fmtManwon(st.spent) : '0만 원';
+    $('#budgetSpent').parentNode.classList.toggle('is-zero', !(st.spent > 0));
+    $('#budgetRemainBig').textContent = fmtManwon(st.remaining);
+    $('#budgetCount').textContent = st.count ? st.count + '곳' : '';
+    $('#budgetList').innerHTML = rows.map(budgetRowHtml).join('');
+    $('#budgetEmpty').hidden = rows.length > 0;
+    card.classList.toggle('open', budgetOpen);
+    $('#budgetToggle').setAttribute('aria-expanded', budgetOpen ? 'true' : 'false');
+    $('#budgetPanel').setAttribute('aria-hidden', budgetOpen ? 'false' : 'true');
+  }
+  function toggleBudget() {
+    budgetOpen = !budgetOpen;
+    renderBudget();
   }
 
   function sortedFiltered() {
@@ -1034,6 +1120,7 @@
   function renderAll() {
     renderHero();
     renderRegionChips();
+    renderBudget();
     renderList();
     renderPresets();
   }
@@ -1151,7 +1238,7 @@
   function openItemSheet(item, preset, opts) {
     opts = opts || {};
     editId = item ? item.id : null;
-    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', memo: '', created: Date.now(), updated: Date.now() };
+    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', budgetManwon: 0, stayLabel: '', bestMonth: '', memo: '', created: Date.now(), updated: Date.now() };
     form = item ? Object.assign({}, base, item) : base;
     if (preset) {
       form.name = preset.name;
@@ -1242,6 +1329,9 @@
       targetYear,
       targetWhen,
       budget,
+      budgetManwon: (form && form.budgetManwon) || 0,
+      stayLabel: (form && form.stayLabel) || '',
+      bestMonth: (form && form.bestMonth) || '',
       memo: $('#fMemo').value.trim().slice(0, 80),
       created: editId ? form.created : now,
       updated: now
@@ -1360,6 +1450,10 @@
       info.push('<div class="di"><span>목표 연도</span><b>' + esc(yr.label) + '</b></div>');
       info.push('<div class="di"><span>목표 시기</span><b>' + esc(it.targetWhen || '미정') + '</b></div>');
       info.push('<div class="di"><span>예산</span><b>' + esc(it.budget || '미정') + '</b></div>');
+    }
+    if (itemManwon(it) > 0) {
+      const extra = [it.stayLabel, it.bestMonth].filter(Boolean).join(' · ');
+      info.push('<div class="di"><span>예상 경비</span><b>' + esc(fmtManwon(itemManwon(it))) + (extra ? ' · ' + esc(extra) : '') + '</b></div>');
     }
     info.push('<div class="di"><span>방문 지역</span><b>' + esc(REGIONS[it.region].label) + (it.iso2 ? ' · ' + it.iso2.toUpperCase() : '') + '</b></div>');
     if (it.memo) info.push('<div class="di wide"><span>메모</span><b>' + esc(it.memo) + '</b></div>');
@@ -1772,6 +1866,7 @@
     });
 
     $('#nextRow').addEventListener('click', () => { if (nextId) openDetail(nextId); });
+    $('#budgetToggle').addEventListener('click', toggleBudget);
 
     $('#statusSeg').addEventListener('click', e => {
       const b = e.target.closest('[data-status]');
@@ -2025,6 +2120,12 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  /* 예상 경비 필드·Madrid 제거 마이그레이션이 필요한 저장본인지 */
+  function needsSeedMigration(raw) {
+    if (!raw || !Array.isArray(raw.items)) return false;
+    return raw.items.some(it => it && (REMOVED_SEEDS[it.id] || (SEED_COSTS[it.id] && !(Number(it.budgetManwon) > 0))));
+  }
+
   async function boot() {
     applyTheme(loadTheme());
     $('#heroToday').textContent = TY + '.' + pad(TM) + '.' + pad(TD);
@@ -2036,11 +2137,11 @@
     /* localStorage가 비어 있으면 IndexedDB 사본을 쓴다 */
     const lsRaw = readLS();
     const hasLS = !!lsRaw;
-    let migrated = hasLS && (Number(lsRaw.seedRev) || 1) < SEED_REV;
+    let migrated = hasLS && ((Number(lsRaw.seedRev) || 1) < SEED_REV || needsSeedMigration(lsRaw));
     if (!hasLS) {
       const saved = await idb.get('state');
       if (saved && saved.items) {
-        if ((Number(saved.seedRev) || 1) < SEED_REV) migrated = true;
+        if ((Number(saved.seedRev) || 1) < SEED_REV || needsSeedMigration(saved)) migrated = true;
         state = normalizeState(saved);
         renderAll();
       } else {

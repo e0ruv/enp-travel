@@ -17,7 +17,7 @@
 <meta property="og:description" content="다녀온 곳과 가고 싶은 곳, 그리고 그곳에서 찍은 사진까지 한곳에.">
 <meta property="og:image" content="icons/icon-512.png?v=2">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -103,6 +103,35 @@
         </button>
       </section>
 
+      <div class="col-b">
+      <!-- ===== 예상 경비 가로 탭 ===== -->
+      <section class="card budget-card" id="budgetCard" aria-label="예상 경비">
+        <button class="budget-bar" id="budgetToggle" type="button" aria-expanded="false" aria-controls="budgetPanel">
+          <span class="budget-label">
+            <span class="budget-label-main">예상 경비</span>
+            <em class="budget-label-sub">TRAVEL BUDGET</em>
+          </span>
+          <span class="budget-sum">
+            <em>남은 총액</em>
+            <b id="budgetRemain">0만 원</b>
+            <svg class="budget-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </span>
+        </button>
+        <div class="budget-panel" id="budgetPanel" aria-hidden="true">
+          <div class="budget-panel-in">
+            <div class="bg-totals">
+              <div class="bg-total"><span>전체 예상 경비</span><b id="budgetTotal">0만 원</b></div>
+              <div class="bg-total is-spent"><span>다녀온 곳 차감</span><b id="budgetSpent">0만 원</b></div>
+              <div class="bg-total is-remain"><span>남은 총액</span><b id="budgetRemainBig">0만 원</b></div>
+            </div>
+            <div class="bg-list-head"><b>도시별 예상 경비</b><span id="budgetCount"></span></div>
+            <ul class="bg-list" id="budgetList"></ul>
+            <p class="bg-empty" id="budgetEmpty" hidden>가격이 입력된 도시가 없어요</p>
+            <p class="bg-note">목록에서 도시를 <b>다녀옴</b>으로 바꾸면 그 금액만큼 남은 총액에서 자동으로 빠져요.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== 목록 ===== -->
       <section class="card trips" id="tripsCard" aria-label="여행지 목록">
         <div class="card-head">
@@ -151,6 +180,7 @@
 
         <p class="note">여행지 정보는 이 기기에 저장돼요 (localStorage + IndexedDB) · 사진은 이 기기 IndexedDB에만 · 설정에서 GitHub 암호화 동기화</p>
       </section>
+      </div>
     </div>
   </main>
 
@@ -411,6 +441,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
