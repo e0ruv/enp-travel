@@ -44,9 +44,11 @@ enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳�
   - 우선순위 ★1~5, 한 줄 메모
 - **여행지 상세 & 사진 갤러리**:
   - 카드를 누르면 상세 모달: 국기, 나라 · 도시, 배지, 우선순위, 다녀온 날짜/목표 연도·시기·예산, 메모, 상태 전환·수정·삭제
-  - 사진·동영상 여러 개 업로드(`input[type=file] accept="image/*,video/*" multiple`)
-  - 사진 → 브라우저 캔버스로 **최대 1600px · WebP(q .82)** + 썸네일(600px)로 줄여 **IndexedDB**에 영구 보관, 용량이 크면 JPEG로 자동 폴백
-  - 동영상(`.mp4` `.mov` `.webm` 등) → **원본 Blob 그대로** IndexedDB에 저장(용량 안내 표시). `<video muted playsinline>`로 0.1초 부근 첫 프레임을 캔버스로 읽어 **WebP 포스터 썸네일**을 만들고, 뽑지 못하면 깔끔한 비디오 아이콘으로 폴백
+  - 사진·동영상 여러 개 업로드 — `사진 · 영상` 버튼은 `<label for="photoInput">`에 화면 밖 1px(sr-only `.photo-input-sr`) `<input type="file" accept="image/*,video/*" multiple>`를 **직접 연결**한다(JS `.click()` 중계 제거 → iOS Safari·홈 화면 PWA에서 선택 후 체크/완료가 확실히 동작). 처리 중에는 label `.is-disabled` + `aria-disabled` + `tabindex=-1` + input `disabled`로 잠그고, 키보드 Enter/Space로도 선택기가 열린다.
+  - 업로드 힌트: "한 번에 10~15개씩 나눠 올리면 아이폰에서도 빠르고 안정적이에요 · 아이폰 사진 선택창의 '옵션 → 현재 상태'를 고르면 변환 없이 원본 형식 그대로 빨리 올라가요."
+  - 사진 → **압축·변환 없이 원본 파일 형태·크기 그대로** IndexedDB에 저장(`full` = 원본 File, `size`·`mime`·`name` 원본 값, `w`·`h` 원본 해상도). 목록 표시용 **썸네일(최대 600px WebP, 미지원 시 JPEG)** 만 따로 뽑아 두고, HEIC처럼 브라우저 캔버스가 못 여는 이미지는 `thumb: null`·`w/h: 0`으로 두고 원본만 저장한다(그리드는 `thumb || full` 사용, 그것도 못 그리면 카메라 기본 아이콘으로 대체). 라이트박스는 원본 해상도 그대로.
+  - 동영상(`.mp4` `.mov` `.webm` 등) → **원본 Blob 그대로** IndexedDB에 저장(용량 안내 표시). `<video muted playsinline preload="metadata">`로 0.1초 부근 첫 프레임을 캔버스로 읽어 **WebP 포스터 썸네일**을 만들고(타임아웃 4초 · ObjectURL은 끝난 뒤 100ms에 해제), 뽑지 못하면 깔끔한 비디오 아이콘으로 폴백
+  - 대량 업로드(47개 등) 안전장치: `#photoInput` value는 저장이 끝난 뒤(`finally`) 비움 · `idb.photoPut`은 `{ ok, reason }` 반환(`QuotaExceededError`·`DataCloneError` 구분)하고 **실제 저장(ok === true)된 항목만** `photos`·카운트에 반영 · 실패 시 `Blob.slice` 복사본으로 한 번 더 시도 · 용량 초과 토스트 "기기 저장 공간이 부족해요 · 영상을 줄이거나 나눠 올려 주세요" · 파일 사이 `setTimeout(0)` 양보로 `#photoBusy` 진행률 `(i/총)` 실시간 갱신 · 15개 이상이면 8개마다 중간 `renderPhotos()`(이미 저장된 항목은 IndexedDB에 유지) · `drawToBlob` 캔버스는 결과를 받는 즉시 `width/height = 0`으로 해제 · 그리드 썸네일 `loading="lazy" decoding="async"`, 10번째 이후 `fetchpriority="low"`, ObjectURL은 `photoUrlCache`로 재사용
   - 3열 그리드: 동영상 썸네일에는 `▶` 재생 배지와 재생시간, 사진 탭 → **전체화면 라이트박스**(이전/다음 버튼, ←/→ 키, 모바일 스와이프, 카운터, Esc/닫기). 동영상은 `<video controls playsinline>`로 바로 재생하고 다른 미디어로 넘기면 이전 영상은 `pause()`
   - 미디어별 삭제(×) · 여행지 삭제 시 그 여행지의 사진·동영상도 함께 삭제
   - 가고 싶은 곳에도 참고/캡처 사진·동영상 업로드 가능, 목록 카드에 `📷 N` / `🎬 N` 배지
@@ -55,7 +57,7 @@ enp님 전용 여행 버킷리스트 웹앱. 다녀온 곳과 가고 싶은 곳�
   - JSON 내보내기/불러오기(여행지 정보만, 사진·동영상 제외)
   - GitHub 암호화 동기화: 저장소 `e0ruv/enp-travel` · 파일 `data/travel.enc.json` · PIN `6160` · PBKDF2-SHA256(150,000) + AES-GCM. 토큰·PIN은 브라우저에만 저장되고, 삭제 표시(`del`)까지 병합한다. **사진·동영상은 용량이 커서 동기화·JSON에 포함하지 않고 이 기기에만 보관**
 - **디자인**: 애플 리퀴드 글래스, 다크(기본)/라이트 모드 토글(상단 버튼·설정), Apple 시스템 폰트 스택, 390px 모바일 ~ 1440px 데스크톱(2단 레이아웃)
-- **PWA**: `manifest.webmanifest`, 아이콘(192/512/maskable/apple-touch/favicon), 서비스 워커 오프라인 캐시(`enp-travel-v8`, 지도 SVG 포함)
+- **PWA**: `manifest.webmanifest`, 아이콘(192/512/maskable/apple-touch/favicon), 서비스 워커 오프라인 캐시(`enp-travel-v9`, 지도 SVG 포함)
 
 ## 기본 데이터
 
@@ -91,6 +93,8 @@ work/                 (gitignore) 아이콘 생성 스크립트·Playwright 검�
 4. 설정 시트에 Fine-grained PAT(`e0ruv/enp-travel` Contents: Read and write) + PIN `6160` 입력
 
 ## 검증
+
+Playwright(Chromium) 검증: `work/verify_upload.py` ALL PASS (2026-12-19, 대량 업로드·원본 저장·캐시 v9): 사진 40 + 동영상 7 = 47개 한꺼번에 업로드 → 그리드 47개(영상 7) · `여행 사진 · 영상` `47개` · IndexedDB 47건(사진 40장 원본 크기·MIME·원본 해상도 일치, 썸네일 600px WebP, 동영상 포스터 WebP 7/7) · 토스트 `사진 40장 · 동영상 7개(251KB)를 추가했어요` · 새로고침 후 47건 원본 그대로 유지 · 1장 더 추가 48개 · 콘솔/페이지 에러 0건 / 진행률 `(1/47)`→`(47/47)` 47단계 UI 반영 · 업로드 중 rAF 100여 회 · 8·16·24·32·40 중간 repaint · 처리 중 label/input 잠금·종료 후 해제 · 캔버스 47개 모두 0×0 · 동영상 `preload=metadata` · ObjectURL 해제 110~140ms / label 탭·키보드 Enter로 파일 선택기 열림 · QuotaExceeded 시 성공분만 반영 + 안내 토스트(2개 저장 후 초과 · 첫 파일부터 초과 0장) · DataCloneError 1회 → slice 복사본 재시도로 저장·재생·새로고침 유지 · 디코딩 불가 HEIC 더미는 `thumb:null`·`w/h:0`·원본 그대로 저장 + 카메라 기본 아이콘, 같이 올린 JPG 정상. 회귀: `work/verify_split.py` ALL PASS(캐시 v9에서도 Osaka·Kyoto 분리·4,140만 원 등 유지).
 
 Playwright(Chromium) 로컬 서버 검증: `work/verify_split.py` 170/170 ALL PASS (2026-12-19, Osaka + Kyoto → Osaka·Kyoto 분리·캐시 v8: 25곳(다녀옴 5 + 가고 싶음 20) · `Osaka + Kyoto` 없음 · `Osaka`/`Kyoto` 각 65만·4박5일·8월 중순·`KIX` · 접힘 `4,140만 원`·펼침 20행 · Osaka 다녀옴 → `4,075만 원` · Kyoto까지 → `4,010만 원` · rev5 저장본에서 `seed-osaka-kyoto` 제거·`del` 표시·두 시드 머지·부활 방지 · 넘침 없음 390/1440), 이전 `work/verify_osaka_kyoto.py` 132/132 ALL PASS (2026-12-19, Osaka + Kyoto 추가·캐시 v7: 접힘 `4,140만 원` · 펼침 19행 · `Osaka + Kyoto · 4박5일 · 8월 중순 · 130만 원` · 다녀옴 토글 → `4,010만 원` · rev4 저장본 머지·삭제 표시 부활 방지 · 카드 `KIX`·`OSAKA + KYOTO` 넘침 없음 390/360/1440), `work/verify.py` 127/127 통과, `work/verify_sync.py` 18/18 통과, `work/verify_budget.py` ALL PASS(2026-12-18 시점), 콘솔/페이지 에러 0건. (2026-12-18 예상 경비 탭·Madrid 제거 후 `verify_budget.py`: 모바일 390·데스크톱 1440에서 접힘 `4,010만 원` · 펼침 18개 도시(일정·`X월 중순`·금액) · 홍콩 다녀옴 → `3,870만 원` 즉시 차감·되돌리기 · 수정 저장 시 필드 보존 · 새로고침 유지 · 마이그레이션(기존 저장본에 Madrid·예산 필드 없음 → Madrid 삭제 표시·예산 병합·메모/커스텀 항목 유지)·예전 JSON 불러오기 검증)
 

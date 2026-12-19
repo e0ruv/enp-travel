@@ -17,7 +17,7 @@
 <meta property="og:description" content="다녀온 곳과 가고 싶은 곳, 그리고 그곳에서 찍은 사진까지 한곳에.">
 <meta property="og:image" content="icons/icon-512.png?v=2">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -336,12 +336,13 @@
         <b id="photoTitle">여행 사진</b>
         <span class="pill soft" id="photoCount">0장</span>
       </div>
-      <button class="photo-add-btn" id="photoAddBtn" type="button">
-        <svg><use href="#i-camera"/></svg><span>사진 · 영상</span>
-      </button>
-      <input type="file" id="photoInput" accept="image/*,video/*" multiple hidden>
+      <label class="photo-add-btn" id="photoAddBtn" for="photoInput" role="button" tabindex="0" aria-label="사진 · 영상 추가">
+        <svg aria-hidden="true"><use href="#i-camera"/></svg><span>사진 · 영상</span>
+      </label>
+      <input type="file" id="photoInput" class="photo-input-sr" accept="image/*,video/*" multiple tabindex="-1" aria-hidden="true">
     </div>
-    <p class="hint" id="photoHint">사진은 최대 1600px · WebP로 줄이고, 동영상은 첫 프레임을 포스터로 뽑아 원본 그대로 이 기기(IndexedDB)에 보관해요. 동영상은 용량이 클수록 저장 공간을 많이 써요. 사진·영상은 GitHub 동기화·JSON에는 포함되지 않아요.</p>
+    <p class="hint" id="photoHint">사진·동영상 모두 원본 그대로 이 기기(IndexedDB)에 보관해요. 목록에는 가벼운 썸네일(WebP)만 따로 뽑아 빠르게 보여 주고, 동영상은 첫 프레임을 포스터로 써요. 용량이 클수록 저장 공간을 많이 써요. 사진·영상은 GitHub 동기화·JSON에는 포함되지 않아요.</p>
+    <p class="hint photo-split-hint" id="photoSplitHint">한 번에 10~15개씩 나눠 올리면 아이폰에서도 빠르고 안정적이에요 · 아이폰 사진 선택창의 '옵션 → 현재 상태'를 고르면 변환 없이 원본 형식 그대로 빨리 올라가요.</p>
     <p class="photo-busy" id="photoBusy" hidden></p>
 
     <div class="photo-grid" id="photoGrid"></div>
@@ -441,6 +442,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=8"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

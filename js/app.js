@@ -7,9 +7,7 @@
   const LS_THEME = 'enp-travel.theme.v1';
   const REPO = { owner: 'e0ruv', name: 'enp-travel', path: 'data/travel.enc.json', branch: 'main' };
   const KDF_ITER = 150000;
-  const MAX_FULL = 1600;
   const MAX_THUMB = 600;
-
   const REGIONS = {
     korea:  { label: '국내',      color: 'var(--korea)',  order: 0 },
     asia:   { label: '아시아',    color: 'var(--asia)',   order: 1 },
@@ -179,11 +177,21 @@
       + '<span class="flag-fb' + (ok ? '' : ' show') + '" aria-hidden="true">' + em + '</span>'
       + '</span>';
   }
-  /* 국기 이미지를 못 불러오면 이모지로 자연스럽게 대체 */
+  /* 국기 이미지를 못 불러오면 이모지로, 그리드 썸네일(원본 폴백 포함)이 깨지면 기본 아이콘으로 대체 */
   document.addEventListener('error', e => {
     const t = e.target;
-    if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('flag-img')) {
+    if (!t || t.tagName !== 'IMG') return;
+    if (t.classList && t.classList.contains('flag-img')) {
       const w = t.closest('.flag'); if (w) w.classList.add('fb');
+      return;
+    }
+    const ph = t.closest && t.closest('#photoGrid .ph');
+    if (ph && !ph.querySelector('.ph-vfall')) {
+      const span = document.createElement('span');
+      span.className = 'ph-vfall';
+      span.setAttribute('aria-hidden', 'true');
+      span.innerHTML = '<svg><use href="#' + (ph.classList.contains('is-video') ? 'i-video' : 'i-camera') + '"/></svg>';
+      t.replaceWith(span);
     }
   }, true);
 
@@ -247,19 +255,33 @@
         });
       }).catch(() => []);
     }
+    /* 실패 원인 이름 정리: QuotaExceededError · DataCloneError · InvalidStateError … */
+    function errReason(err) {
+      const name = String((err && err.name) || '');
+      const msg = String((err && err.message) || '');
+      if (name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(name + ' ' + msg)) return 'QuotaExceededError';
+      if (name === 'DataCloneError' || /clon(e|ing)/i.test(name + ' ' + msg)) return 'DataCloneError';
+      return name || 'UnknownError';
+    }
+    /* { ok: true } 또는 { ok: false, reason, message } — 저장 성공(ok === true)일 때만 사진으로 인정한다 */
     function photoPut(p) {
       return open().then(db => {
-        if (!db) return false;
+        if (!db) return { ok: false, reason: 'NoDB', message: 'IndexedDB를 열 수 없어요' };
         return new Promise(res => {
+          let settled = false;
+          const done = r => { if (settled) return; settled = true; res(r); };
+          const fail = err => done({ ok: false, reason: errReason(err), message: String((err && err.message) || '') });
+          let tx;
           try {
-            const tx = db.transaction('photos', 'readwrite');
-            tx.objectStore('photos').put(p);
-            tx.oncomplete = () => res(true);
-            tx.onerror = () => res(false);
-            tx.onabort = () => res(false);
-          } catch (e) { res(false); }
+            tx = db.transaction('photos', 'readwrite');
+            tx.oncomplete = () => done({ ok: true });
+            tx.onerror = () => fail(tx.error);
+            tx.onabort = () => fail(tx.error);
+            const req = tx.objectStore('photos').put(p);
+            req.onerror = () => fail(req.error || tx.error);
+          } catch (e) { fail(e); }
         });
-      }).catch(() => false);
+      }).catch(e => ({ ok: false, reason: errReason(e), message: String((e && e.message) || '') }));
     }
     function photoDelete(id) {
       return open().then(db => {
@@ -576,7 +598,7 @@
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => { res(img); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000); };
+      img.onload = () => { res(img); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 100); };
       img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } rej(new Error('이미지를 열 수 없어요')); };
       img.src = url;
     });
@@ -597,13 +619,19 @@
     const c = document.createElement('canvas');
     c.width = cw; c.height = ch;
     const ctx = c.getContext('2d');
-    if (!ctx) return Promise.resolve(null);
+    if (!ctx) { c.width = 0; c.height = 0; return Promise.resolve(null); }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    try { ctx.drawImage(src, 0, 0, cw, ch); } catch (e) { return Promise.resolve(null); }
+    try { ctx.drawImage(src, 0, 0, cw, ch); } catch (e) { c.width = 0; c.height = 0; return Promise.resolve(null); }
     return new Promise(resolve => {
       let settled = false;
-      const finish = blob => { if (settled) return; settled = true; resolve(blob ? { blob, w: cw, h: ch } : null); };
+      /* 47개를 연달아 처리해도 캔버스 메모리가 쌓이지 않게 결과를 받는 즉시 해제한다 */
+      const finish = blob => {
+        if (settled) return; settled = true;
+        const out = blob ? { blob, w: cw, h: ch } : null;
+        try { c.width = 0; c.height = 0; } catch (e) { /* ignore */ }
+        resolve(out);
+      };
       try {
         c.toBlob(blob => {
           if (!blob) return finish(null);
@@ -617,20 +645,27 @@
       } catch (e) { finish(null); }
     });
   }
-  async function compressPhoto(file) {
-    const src = await loadImageSource(file);
-    let full = await drawToBlob(src, MAX_FULL, 0.82, 'image/webp');
-    if (!full) full = await drawToBlob(src, MAX_FULL, 0.82, 'image/jpeg');
-    let thumb = await drawToBlob(src, MAX_THUMB, 0.78, 'image/webp');
-    if (!thumb) thumb = await drawToBlob(src, MAX_THUMB, 0.78, 'image/jpeg');
-    if (!thumb) thumb = full;
-    if (typeof src.close === 'function') { try { src.close(); } catch (e) { /* ignore */ } }
-    if (!full) throw new Error('사진을 변환하지 못했어요');
-    return { full: full.blob, thumb: thumb.blob, w: full.w, h: full.h };
+  /* 사진: 원본 파일은 리사이즈·재인코딩 없이 그대로 보관하고, 목록용 썸네일(MAX_THUMB)만 가볍게 뽑는다.
+     HEIC 처럼 캔버스가 열지 못하는 이미지는 null을 돌려주고 원본만 저장하게 한다 */
+  async function photoThumb(file) {
+    let src;
+    try { src = await loadImageSource(file); } catch (e) { return null; }
+    try {
+      const sz = srcSize(src);
+      let thumb = await drawToBlob(src, MAX_THUMB, 0.78, 'image/webp');
+      if (!thumb) thumb = await drawToBlob(src, MAX_THUMB, 0.78, 'image/jpeg');
+      if (!thumb) return null;
+      return { thumb: thumb.blob, w: sz.w || 0, h: sz.h || 0 };
+    } catch (e) {
+      return null;
+    } finally {
+      if (typeof src.close === 'function') { try { src.close(); } catch (e) { /* ignore */ } }
+    }
   }
   const VID_EXT = /\.(mp4|m4v|mov|webm|ogv|ogg|3gp|mkv)$/i;
   function isVideoFile(f) { return !!(f && ((f.type && f.type.indexOf('video/') === 0) || VID_EXT.test(f.name || ''))); }
-  /* 동영상: 원본 Blob은 그대로 두고, 0.1초 부근 첫 프레임을 WebP 포스터로 뽑는다 (실패하면 null) */
+  /* 동영상: 원본 Blob은 그대로 두고, 0.1초 부근 첫 프레임을 WebP 포스터로 뽑는다 (실패하면 null)
+     대량 업로드에서 메모리가 쌓이지 않게 preload='metadata' · 타임아웃 4초 · URL 해제는 끝난 직후(100ms) */
   function videoPoster(file, maxDim) {
     return new Promise(resolve => {
       let url = '';
@@ -638,35 +673,74 @@
       const v = document.createElement('video');
       v.muted = true; v.defaultMuted = true; v.playsInline = true;
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-      v.preload = 'auto';
-      let done = false;
+      v.preload = 'metadata';
+      let done = false, grabbing = false;
       const finish = out => {
         if (done) return; done = true;
         clearTimeout(timer);
         try { v.pause(); } catch (e) { /* ignore */ }
         v.removeAttribute('src');
         try { v.load(); } catch (e) { /* ignore */ }
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 100);
         resolve(out);
       };
       const grab = () => {
+        if (done || grabbing) return; grabbing = true;
         const dur = isFinite(v.duration) ? v.duration : 0;
         drawToBlob(v, maxDim, 0.78, 'image/webp').then(res => {
           if (res) finish({ blob: res.blob, w: res.w, h: res.h, duration: dur });
           else finish(dur ? { blob: null, w: 0, h: 0, duration: dur } : null);
         });
       };
-      const timer = setTimeout(() => finish(null), 9000);
-      v.addEventListener('loadeddata', () => {
+      const seekFirst = () => {
         const dur = isFinite(v.duration) ? v.duration : 0;
         const t = dur ? Math.min(0.1, dur / 2) : 0.1;
         try { v.currentTime = t; } catch (e) { grab(); }
-      }, { once: true });
+      };
+      const timer = setTimeout(() => finish(null), 4000);
+      v.addEventListener('loadedmetadata', seekFirst, { once: true });
+      v.addEventListener('loadeddata', () => { if (v.readyState >= 2) grab(); }, { once: true });
       v.addEventListener('seeked', grab, { once: true });
       v.addEventListener('error', () => finish(null), { once: true });
       v.src = url;
       try { v.load(); } catch (e) { /* ignore */ }
     });
+  }
+  const QUOTA_MSG = '기기 저장 공간이 부족해요 · 영상을 줄이거나 나눠 올려 주세요';
+  let photoAdding = false;
+  /* #photoAddBtn은 label[for=photoInput]이다 — 처리 중에는 label을 비활성(클래스·aria)하고 input을 잠근다 */
+  function setPhotoAddBusy(on) {
+    const btn = $('#photoAddBtn');
+    const input = $('#photoInput');
+    if (btn) {
+      btn.classList.toggle('is-disabled', !!on);
+      btn.setAttribute('aria-disabled', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '-1' : '0');
+    }
+    if (input) input.disabled = !!on;
+  }
+  /* iOS WebKit에서 raw File/Blob 참조가 IndexedDB 저장 중 풀리지 않도록 Blob 복사본(slice)을 만든다 */
+  function blobCopy(b, fallbackType) {
+    if (!b || typeof b.slice !== 'function') return b;
+    try { return b.slice(0, b.size, b.type || fallbackType || 'application/octet-stream'); } catch (e) { return b; }
+  }
+  function clonePhotoForPut(p) {
+    const q = Object.assign({}, p);
+    if (p.full && typeof p.full.slice === 'function') q.full = blobCopy(p.full, 'application/octet-stream');
+    if (p.thumb && typeof p.thumb.slice === 'function') q.thumb = blobCopy(p.thumb, 'image/webp');
+    return q;
+  }
+  /* 저장 성공 시 { ok: true, photo } · 실패 시 { ok: false, reason }
+     QuotaExceededError는 그대로 알리고, DataCloneError 등은 복사본으로 한 번 더 시도한다 */
+  async function putPhotoWithFallback(p) {
+    const r = await idb.photoPut(p);
+    if (r && r.ok === true) return { ok: true, photo: p };
+    const reason = (r && r.reason) || 'UnknownError';
+    if (reason === 'QuotaExceededError' || reason === 'NoDB') return { ok: false, reason };
+    const q = clonePhotoForPut(p);
+    const r2 = await idb.photoPut(q);
+    if (r2 && r2.ok === true) return { ok: true, photo: q, retried: true };
+    return { ok: false, reason: (r2 && r2.reason) || 'UnknownError' };
   }
   async function addPhotoFiles(fileArr) {
     const files = (Array.isArray(fileArr) ? fileArr : Array.from(fileArr || [])).filter(f =>
@@ -674,68 +748,113 @@
     );
     if (!files.length) { toast('사진·동영상 파일만 올릴 수 있어요'); return; }
     if (!detailId) return;
+    if (photoAdding) { toast('사진·영상을 저장하고 있어요 · 끝난 뒤 다시 골라 주세요'); return; }
+    photoAdding = true;
     const itemId = detailId;
     const busy = $('#photoBusy');
-    const btn = $('#photoAddBtn');
-    btn.disabled = true;
+    setPhotoAddBusy(true);
     busy.hidden = false;
-    let addedImg = 0, addedVid = 0, failed = 0, vidBytes = 0, lostPoster = 0;
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const vid = isVideoFile(f);
-      busy.textContent = (vid ? '동영상 저장 중… ' : '사진 저장 중… ') + '(' + (i + 1) + '/' + files.length + ')' + (vid ? ' · ' + bytesLabel(f.size) : '');
-      try {
-        let p;
-        if (vid) {
-          const meta = await videoPoster(f, MAX_THUMB);
-          p = {
-            id: uid() + 'p' + i,
-            itemId,
-            kind: 'video',
-            full: f,
-            thumb: meta && meta.blob ? meta.blob : null,
-            w: meta ? meta.w : 0,
-            h: meta ? meta.h : 0,
-            dur: meta ? meta.duration : 0,
-            mime: String(f.type || ''),
-            size: Number(f.size) || 0,
-            name: String(f.name || '').slice(0, 60),
-            created: Date.now() + i
-          };
-          if (!p.thumb) lostPoster++;
-          vidBytes += p.size;
-        } else {
-          const c = await compressPhoto(f);
-          p = {
-            id: uid() + 'p' + i,
-            itemId,
-            kind: 'image',
-            full: c.full,
-            thumb: c.thumb,
-            w: c.w,
-            h: c.h,
-            size: c.full.size || 0,
-            name: String(f.name || '').slice(0, 60),
-            created: Date.now() + i
-          };
+    const many = files.length >= 15;
+    let addedImg = 0, addedVid = 0, failed = 0, saveFailed = 0, vidBytes = 0, lostPoster = 0, lostThumb = 0, quotaHit = false, savedCount = 0, lastPaint = 0;
+    const repaint = () => {
+      if (detailId === itemId && openId === 'detailModal') { renderPhotos(); renderDetailBadges(); }
+    };
+    const yieldUI = () => new Promise(r => setTimeout(r, 0));
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const vid = isVideoFile(f);
+        busy.textContent = (vid ? '동영상 저장 중… ' : '사진 저장 중… ') + '(' + (i + 1) + '/' + files.length + ')' + (vid ? ' · ' + bytesLabel(f.size) : '');
+        /* 각 파일 처리 전에 UI(#photoBusy 진행률)가 그려질 틈을 준다 */
+        await yieldUI();
+        try {
+          let p;
+          if (vid) {
+            const meta = await videoPoster(f, MAX_THUMB);
+            p = {
+              id: uid() + 'p' + i,
+              itemId,
+              kind: 'video',
+              full: f,
+              thumb: meta && meta.blob ? meta.blob : null,
+              w: meta ? meta.w : 0,
+              h: meta ? meta.h : 0,
+              dur: meta ? meta.duration : 0,
+              mime: String(f.type || ''),
+              size: Number(f.size) || 0,
+              name: String(f.name || '').slice(0, 60),
+              created: Date.now() + i
+            };
+            vidBytes += p.size;
+          } else {
+            /* 사진: 원본 파일을 압축·변환 없이 형태·크기 그대로 저장. 썸네일만 가볍게 뽑는다.
+               HEIC 등 캔버스가 못 여는 이미지는 thumb:null · w/h:0 으로 두고 원본은 그대로 저장한다 */
+            let th = null;
+            try { th = await photoThumb(f); } catch (e) { th = null; }
+            p = {
+              id: uid() + 'p' + i,
+              itemId,
+              kind: 'image',
+              full: f,
+              thumb: th && th.thumb ? th.thumb : null,
+              w: th ? th.w : 0,
+              h: th ? th.h : 0,
+              mime: String(f.type || ''),
+              size: Number(f.size) || 0,
+              name: String(f.name || '').slice(0, 60),
+              created: Date.now() + i
+            };
+          }
+          const put = await putPhotoWithFallback(p);
+          if (put.ok) {
+            /* IndexedDB에 실제로 저장(ok === true)된 경우에만 목록·카운트에 반영한다 */
+            photos.push(put.photo);
+            if (vid) { addedVid++; if (!put.photo.thumb) lostPoster++; }
+            else { addedImg++; if (!put.photo.thumb) lostThumb++; }
+            savedCount++;
+          } else if (put.reason === 'QuotaExceededError') {
+            quotaHit = true;
+          } else {
+            saveFailed++;
+          }
+        } catch (e) { failed++; }
+        /* 많은 파일(15개 이상): 8개 저장할 때마다 중간 갱신 — 이미 저장된 항목은 IndexedDB에 남는다 */
+        if (many && savedCount > 0 && savedCount % 8 === 0 && savedCount !== lastPaint) {
+          lastPaint = savedCount;
+          repaint();
+          await yieldUI();
         }
-        await idb.photoPut(p);
-        photos.push(p);
-        if (vid) addedVid++; else addedImg++;
-      } catch (e) { failed++; }
+        if (quotaHit) break;
+        /* 각 파일 처리 사이에 한 번 더 양보 */
+        await yieldUI();
+      }
+    } finally {
+      photoAdding = false;
+      busy.hidden = true;
+      setPhotoAddBusy(false);
     }
-    busy.hidden = true;
-    btn.disabled = false;
     renderList();
-    if (detailId === itemId && openId === 'detailModal') { renderPhotos(); renderDetailBadges(); }
+    repaint();
+    if (quotaHit) {
+      toast(savedCount ? QUOTA_MSG + ' · ' + savedCount + '개는 저장했어요' : QUOTA_MSG, 4800);
+      return;
+    }
     const parts = [];
     if (addedImg) parts.push('사진 ' + addedImg + '장');
     if (addedVid) parts.push('동영상 ' + addedVid + '개(' + bytesLabel(vidBytes) + ')');
     if (parts.length) {
-      let msg = parts.join(' · ') + '를 추가했어요';
+      const label = parts.join(' · ');
+      /* '사진 2장을' · '동영상 1개를' — 마지막 말에 맞는 조사 */
+      let msg = label + (/장$/.test(label) ? '을' : '를') + ' 추가했어요';
       if (failed) msg += ' · ' + failed + '개는 열지 못했어요';
-      else if (lostPoster) msg += ' · 미리보기를 못 뽑아 기본 아이콘으로 표시돼요';
+      if (saveFailed) msg += ' · ' + saveFailed + '개는 저장하지 못했어요';
+      if (!failed && !saveFailed) {
+        if (lostPoster) msg += ' · 미리보기를 못 뽑아 기본 아이콘으로 표시돼요';
+        else if (lostThumb) msg += ' · 썸네일 없는 사진은 원본으로 표시돼요';
+      }
       toast(msg);
+    } else if (saveFailed) {
+      toast('저장하지 못했어요 · 다시 한 번 시도해 주세요');
     } else {
       toast('추가하지 못했어요 · 다른 사진이나 동영상으로 해 주세요');
     }
@@ -1132,12 +1251,12 @@
 
   /* ================= toast / sheets ================= */
   let toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     const el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2400);
   }
   function openSheet(id) {
     if (openId && openId !== id) closeSheet(openId);
@@ -1418,7 +1537,7 @@
       const vid = isVideo(p);
       const poster = vid ? (p.thumb ? photoUrl(p, 'thumb') : '') : photoUrl(p, 'thumb');
       const body = poster
-        ? '<img src="' + poster + '" alt="' + (vid ? '여행 영상 ' : '여행 사진 ') + (i + 1) + '" loading="lazy" decoding="async">'
+        ? '<img src="' + poster + '" alt="' + (vid ? '여행 영상 ' : '여행 사진 ') + (i + 1) + '" loading="lazy" decoding="async"' + (i >= 9 ? ' fetchpriority="low"' : '') + '>'
         : '<span class="ph-vfall" aria-hidden="true"><svg><use href="#i-video"/></svg></span>';
       return '<div class="ph' + (vid ? ' is-video' : '') + '" data-photo="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + (vid ? '영상 ' + (i + 1) + ' 재생하기' : '사진 ' + (i + 1) + ' 크게 보기') + '">'
         + body
@@ -2014,12 +2133,34 @@
     $('#dDeleteNo').addEventListener('click', () => { $('#dConfirmBox').hidden = true; });
     $('#dDeleteYes').addEventListener('click', () => { if (detailId) deleteItem(detailId); });
 
-    /* photos */
-    $('#photoAddBtn').addEventListener('click', () => { $('#photoInput').click(); });
-    $('#photoInput').addEventListener('change', e => {
-      const arr = Array.from(e.target.files || []);
-      e.target.value = '';
-      if (arr.length) addPhotoFiles(arr);
+    /* photos: #photoAddBtn은 label[for=photoInput]이라 탭하면 브라우저가 파일 선택기를 직접 연다
+       (JS .click() 중계 없음 — iOS Safari·홈 화면 PWA에서 체크/완료가 확실히 동작) */
+    const photoAddBtn = $('#photoAddBtn');
+    if (photoAddBtn) {
+      photoAddBtn.addEventListener('click', e => {
+        const input = $('#photoInput');
+        if (photoAdding || !input || input.disabled) e.preventDefault();
+      });
+      /* label은 키보드 Enter/Space로는 기본 동작이 없어 직접 연결한다 */
+      photoAddBtn.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        const input = $('#photoInput');
+        if (photoAdding || !input || input.disabled) return;
+        input.click();
+      });
+    }
+    $('#photoInput').addEventListener('change', async e => {
+      const input = e.target;
+      const arr = Array.from(input.files || []);
+      if (!arr.length) { input.value = ''; return; }
+      try {
+        /* iOS Safari: 고르자마자 value를 비우면 선택된 File 참조가 무효화될 수 있어
+           저장이 끝난 뒤(finally)에 비운다 */
+        await addPhotoFiles(arr);
+      } finally {
+        try { input.value = ''; } catch (err) { /* ignore */ }
+      }
     });
     $('#photoGrid').addEventListener('click', e => {
       const del = e.target.closest('[data-photo-del]');
