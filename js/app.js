@@ -340,12 +340,12 @@
     return n;
   }
 
-  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 18곳 (날짜 미정) — 모두 영어 표기
+  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 19곳 (날짜 미정) — 모두 영어 표기
      slot = '추가순' 정렬용 타임스탬프(초) · 기존 시드의 값을 유지해 새 시드만 사이에 끼운다
      rev  = 이 시드가 추가된 시드 개정 번호 · 새 시드를 넣을 때마다 올린다
      budgetManwon = 예상 경비(만 원) · stayLabel = 일정(예: 4박5일) · bestMonth = 추천 시기(중순)
      예상 경비 탭은 이 세 필드를 도시 항목(state.items)에 붙여 두고 wishlist(가고 싶음) 항목만 합산한다. */
-  const SEED_REV = 4;
+  const SEED_REV = 5;
   const SEED_T = Date.parse('2026-12-16T08:50:00Z');
   const SEEDS = [
     { id: 'seed-sapporo',   name: 'Sapporo',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2016, priority: 3, slot: 23,   rev: 1 },
@@ -353,6 +353,7 @@
     { id: 'seed-taipei',    name: 'Taipei',      countryName: 'Taiwan',         iso2: 'tw', region: 'asia',   status: 'visited',  year: 2018, priority: 3, slot: 22,   rev: 1 },
     { id: 'seed-tokyo',     name: 'Tokyo',       countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2024, priority: 3, slot: 21,   rev: 1 },
     { id: 'seed-istanbul',  name: 'Istanbul',    countryName: 'Turkey',         iso2: 'tr', region: 'asia',   status: 'visited',  year: 2025, priority: 3, slot: 20,   rev: 1 },
+    { id: 'seed-osaka-kyoto', name: 'Osaka + Kyoto', countryName: 'Japan',      iso2: 'jp', region: 'asia',   status: 'wishlist', year: '', priority: 3, slot: 19.5, rev: 5, code: 'KIX', budgetManwon: 130, stayLabel: '4박5일', bestMonth: '8월 중순' },
     { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 19,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '5월 중순' },
     { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 18,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '1월 중순' },
     { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 17,   rev: 1, budgetManwon: 150, stayLabel: '4박5일', bestMonth: '3월 중순' },
@@ -422,6 +423,8 @@
     let budget = '';
     /* 예상 경비 탭 데이터(만 원·일정·추천 시기) — 상태와 무관하게 보존하고, 시드 항목에서 비어 있을 때만 기본값을 채운다 */
     let budgetManwon = Math.max(0, Math.round(Number(raw.budgetManwon) || 0));
+    const codeRaw = String(raw.code || '').trim().toUpperCase();
+    const code = /^[A-Z]{3}$/.test(codeRaw) ? codeRaw : '';
     let stayLabel = String(raw.stayLabel || '').trim().slice(0, 12);
     let bestMonth = String(raw.bestMonth || '').trim().slice(0, 12);
     const seedCost = SEED_COSTS[raw.id];
@@ -452,6 +455,7 @@
       targetWhen,
       budget,
       budgetManwon,
+      code,
       stayLabel,
       bestMonth,
       priority: clamp(parseInt(raw.priority, 10) || 3, 1, 5),
@@ -987,7 +991,7 @@
     'los angeles': 'LAX', 'las vegas': 'LAS', 'barcelona': 'BCN', 'madrid': 'MAD', 'london': 'LHR',
     'moscow': 'SVO', 'paris': 'CDG', 'rome': 'FCO', 'milan': 'MXP', 'toronto': 'YYZ',
     'vancouver': 'YVR', 'bali': 'DPS', 'singapore': 'SIN', 'lisbon': 'LIS', 'porto': 'OPO',
-    'kyoto': 'KIX', 'nara': 'KIX', 'osaka': 'KIX', 'seoul': 'ICN', 'busan': 'PUS', 'jeju': 'CJU',
+    'kyoto': 'KIX', 'nara': 'KIX', 'osaka': 'KIX', 'osaka + kyoto': 'KIX', 'osaka+kyoto': 'KIX', 'seoul': 'ICN', 'busan': 'PUS', 'jeju': 'CJU',
     'bangkok': 'BKK', 'hanoi': 'HAN', 'ho chi minh': 'SGN', 'danang': 'DAD', 'manila': 'MNL',
     'kuala lumpur': 'KUL', 'jakarta': 'CGK', 'sydney': 'SYD', 'melbourne': 'MEL', 'auckland': 'AKL',
     'dubai': 'DXB', 'doha': 'DOH', 'new delhi': 'DEL', 'mumbai': 'BOM', 'cairo': 'CAI',
@@ -1029,7 +1033,7 @@
     const thumbUrl = first && (!firstVid || first.thumb) ? photoUrl(first, 'thumb') : '';
     const visited = it.status === 'visited';
     const yr = yearInfo(it);
-    const dest = cityCode(it.name);
+    const dest = it.code || cityCode(it.name);
     const aria = (it.countryName ? it.countryName + ' · ' : '') + citiesDisplay(it.name) + ' · ' + (visited ? '다녀옴' : '가고 싶음') + ' 상세 보기';
     return '<article class="trip ' + it.status + '" data-id="' + esc(it.id) + '" data-status="' + it.status + '" data-year="' + esc(dataYear(it)) + '" tabindex="0" role="button" aria-label="' + esc(aria) + '">'
       + '<div class="tp-band" aria-hidden="true">'
@@ -1238,7 +1242,7 @@
   function openItemSheet(item, preset, opts) {
     opts = opts || {};
     editId = item ? item.id : null;
-    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', budgetManwon: 0, stayLabel: '', bestMonth: '', memo: '', created: Date.now(), updated: Date.now() };
+    const base = { id: item ? item.id : uid(), name: '', countryName: '', iso2: '', region: 'asia', status: 'wishlist', priority: 3, visitedDate: '', year: null, targetYear: null, targetWhen: '', budget: '', budgetManwon: 0, code: '', stayLabel: '', bestMonth: '', memo: '', created: Date.now(), updated: Date.now() };
     form = item ? Object.assign({}, base, item) : base;
     if (preset) {
       form.name = preset.name;
@@ -1330,6 +1334,7 @@
       targetWhen,
       budget,
       budgetManwon: (form && form.budgetManwon) || 0,
+      code: editId ? ((state.items.find(x => x.id === editId) || {}).code || '') : '',
       stayLabel: (form && form.stayLabel) || '',
       bestMonth: (form && form.bestMonth) || '',
       memo: $('#fMemo').value.trim().slice(0, 80),

@@ -1,10 +1,10 @@
 /* enp travel · service worker */
-const CACHE = 'enp-travel-v6';
+const CACHE = 'enp-travel-v7';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=6',
-  './js/app.js?v=6',
+  './css/style.css?v=7',
+  './js/app.js?v=7',
   './manifest.webmanifest?v=2',
   './icons/world-dots.svg',
   './icons/icon-192.png?v=2',
