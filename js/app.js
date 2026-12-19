@@ -340,12 +340,12 @@
     return n;
   }
 
-  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 19곳 (날짜 미정) — 모두 영어 표기
+  /* 기본 데이터: 실제 다녀온 여행 5곳 + 가고 싶은 곳 20곳 (날짜 미정) — 모두 영어 표기
      slot = '추가순' 정렬용 타임스탬프(초) · 기존 시드의 값을 유지해 새 시드만 사이에 끼운다
      rev  = 이 시드가 추가된 시드 개정 번호 · 새 시드를 넣을 때마다 올린다
      budgetManwon = 예상 경비(만 원) · stayLabel = 일정(예: 4박5일) · bestMonth = 추천 시기(중순)
      예상 경비 탭은 이 세 필드를 도시 항목(state.items)에 붙여 두고 wishlist(가고 싶음) 항목만 합산한다. */
-  const SEED_REV = 5;
+  const SEED_REV = 6;
   const SEED_T = Date.parse('2026-12-16T08:50:00Z');
   const SEEDS = [
     { id: 'seed-sapporo',   name: 'Sapporo',     countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2016, priority: 3, slot: 23,   rev: 1 },
@@ -353,7 +353,8 @@
     { id: 'seed-taipei',    name: 'Taipei',      countryName: 'Taiwan',         iso2: 'tw', region: 'asia',   status: 'visited',  year: 2018, priority: 3, slot: 22,   rev: 1 },
     { id: 'seed-tokyo',     name: 'Tokyo',       countryName: 'Japan',          iso2: 'jp', region: 'asia',  status: 'visited',  year: 2024, priority: 3, slot: 21,   rev: 1 },
     { id: 'seed-istanbul',  name: 'Istanbul',    countryName: 'Turkey',         iso2: 'tr', region: 'asia',   status: 'visited',  year: 2025, priority: 3, slot: 20,   rev: 1 },
-    { id: 'seed-osaka-kyoto', name: 'Osaka + Kyoto', countryName: 'Japan',      iso2: 'jp', region: 'asia',   status: 'wishlist', year: '', priority: 3, slot: 19.5, rev: 5, code: 'KIX', budgetManwon: 130, stayLabel: '4박5일', bestMonth: '8월 중순' },
+    { id: 'seed-osaka-wish', name: 'Osaka',       countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', year: '', priority: 3, slot: 19.75, rev: 6, code: 'KIX', budgetManwon: 65, stayLabel: '4박5일', bestMonth: '8월 중순' },
+    { id: 'seed-kyoto',      name: 'Kyoto',       countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', year: '', priority: 3, slot: 19.25, rev: 6, code: 'KIX', budgetManwon: 65, stayLabel: '4박5일', bestMonth: '8월 중순' },
     { id: 'seed-okinawa',   name: 'Okinawa',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 19,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '5월 중순' },
     { id: 'seed-fukuoka',   name: 'Fukuoka',     countryName: 'Japan',          iso2: 'jp', region: 'asia',   status: 'wishlist', priority: 3, slot: 18,   rev: 1, budgetManwon: 130, stayLabel: '4박5일', bestMonth: '1월 중순' },
     { id: 'seed-shanghai',  name: 'Shanghai',    countryName: 'China',          iso2: 'cn', region: 'asia',   status: 'wishlist', priority: 3, slot: 17,   rev: 1, budgetManwon: 150, stayLabel: '4박5일', bestMonth: '3월 중순' },
@@ -381,7 +382,7 @@
   });
 
   /* 기본 목록에서 뺀 시드: 기존 저장본·동기화에 남아 있으면 삭제 표시(del)로 정리해 다시 살아나지 않게 한다. */
-  const REMOVED_SEEDS = { 'seed-madrid': Date.parse('2026-12-18T12:00:00Z') };
+  const REMOVED_SEEDS = { 'seed-madrid': Date.parse('2026-12-18T12:00:00Z'), 'seed-osaka-kyoto': Date.parse('2026-12-19T00:00:00Z') };
 
   function seedItem(s) {
     return normalizeItem(Object.assign({}, s, { created: SEED_T + s.slot * 1000, updated: SEED_T + s.slot * 1000 }));
